@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="kn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D1 GPS Tagging</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f1f5f9;color:#0f172a;margin:0 auto;padding:14px;max-width:520px}
+h1{font-size:1.2rem;margin:4px 0}
+.box{background:#fff;border-radius:12px;padding:14px;margin:12px 0}
+label{display:block;font-weight:600;font-size:.85rem;margin:10px 0 4px}
+input{width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem}
+button{width:100%;padding:12px;margin-top:10px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:1rem;font-weight:600}
+button.g{background:#047857}button.h{background:#475569}
+.r{padding:10px;border-bottom:1px solid #e2e8f0}
+small{color:#475569}
+</style></head><body>
+<h1>GESCOM D1 — GPS ಟ್ಯಾಗಿಂಗ್</h1>
+<div class="box">
+<label for="file">ಗ್ರಾಹಕರ ಪಟ್ಟಿ CSV (RR No, Account ID, Name)</label>
+<input type="file" id="file" accept=".csv,text/csv">
+<small id="listInfo"></small>
+</div>
+<div class="box">
+<label for="q">ಹುಡುಕಿ (RR / Account ID / ಹೆಸರು)</label><input id="q" autocomplete="off">
+<div id="results"></div>
+</div>
+<form class="box" id="form">
+<label for="rr">RR No</label><input id="rr" required>
+<label for="aid">Account ID</label><input id="aid" inputmode="numeric">
+<label for="name">Name / ಹೆಸರು</label><input id="name">
+<label for="pole">Pole ಸಂಖ್ಯೆ</label><input id="pole" required>
+<label for="dtc">ಪರಿವರ್ತಕದ ಹೆಸರು</label><input id="dtc">
+<label for="dtlms">ಪರಿವರ್ತಕದ DTLMS ಕೋಡ್</label><input id="dtlms">
+<label for="feeder">ಫೀಡರ್ ಹೆಸರು</label><input id="feeder">
+<label for="gps">GPS (Lat, Lng)</label><input id="gps" readonly>
+<button type="button" class="h" id="getGps">📍 GPS ಪಡೆಯಿರಿ</button>
+<small id="st"></small>
+<button type="submit">💾 Save</button>
+</form>
+<div class="box"><b id="count"></b><div id="saved"></div>
+<button class="g" id="export">📥 Excel (CSV) Export</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{alert("Save ಆಗಲಿಲ್ಲ: ಫೋನ್/ಬ್ರೌಸರ್ storage ತುಂಬಿದೆ ಅಥವಾ ಬಂದ್ ಆಗಿದೆ.");return false}};
+let list=load("tag_list",[]),tags=load("tag_entries",{}),watch=null,timer=null,acc=null;
+const F=["rr","aid","name","pole","dtc","dtlms","feeder","gps"];
+
+function parseCSV(t){
+  const rows=[];let row=[],c="",q=false;
+  for(let i=0;i<t.length;i++){const x=t[i];
+    if(q){if(x=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=x}
+    else if(x=='"')q=true;else if(x==','){row.push(c);c=""}
+    else if(x=='\n'){row.push(c);rows.push(row);row=[];c=""}else if(x!='\r')c+=x}
+  if(c||row.length){row.push(c);rows.push(row)}
+  return rows;
+}
+function info(){$("listInfo").textContent=list.length+" ಗ್ರಾಹಕರು ಲೋಡ್ ಆಗಿದ್ದಾರೆ"}
+$("file").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rows=parseCSV((await f.text()).replace(/^\uFEFF/,""));
+  const h=(rows.shift()||[]).map(s=>s.toLowerCase().replace(/[^a-z]/g,""));
+  const col=(...n)=>h.findIndex(x=>n.includes(x));
+  const r=col("rrno","rr","rrnumber"),a=col("accountid","accid","acid"),n=col("name","consumername");
+  if(r<0||a<0||n<0){alert("CSV ಮೊದಲ ಸಾಲು ಹೀಗಿರಲಿ: RR No,Account ID,Name");return}
+  const next=rows.filter(x=>x[r]).map(x=>[x[r].trim(),(x[a]||"").trim(),(x[n]||"").trim()]);
+  if(store("tag_list",next)){list=next;info()}
+};
+function row(parent,title,sub,fn){
+  const d=document.createElement("div");d.className="r";
+  const b=document.createElement("b"),s=document.createElement("small");
+  b.textContent=title;s.textContent=sub;d.append(b,document.createElement("br"),s);d.onclick=fn;parent.append(d);
+}
+$("q").oninput=()=>{
+  const q=$("q").value.trim().toLowerCase();$("results").textContent="";
+  if(q.length<2)return;
+  list.filter(x=>x.join(" ").toLowerCase().includes(q)).slice(0,10).forEach(x=>
+    row($("results"),x[0]+" — "+x[2],"ID: "+x[1]+(tags[x[0]]?" ✅ ಟ್ಯಾಗ್ ಆಗಿದೆ":""),()=>pick(x)));
+};
+function stop(){if(watch!==null)navigator.geolocation.clearWatch(watch);clearTimeout(timer);watch=null}
+function pick(x){
+  stop();const old=tags[x[0]];
+  $("rr").value=x[0];$("aid").value=x[1];$("name").value=x[2];
+  $("pole").value=old?.pole||"";$("gps").value=old?.gps||"";acc=old?.acc??null;
+  if(old)["dtc","dtlms","feeder"].forEach(k=>$(k).value=old[k]);
+  $("st").textContent="";$("results").textContent="";$("form").scrollIntoView();
+}
+// RR changed by hand: GPS captured for another consumer must not carry over
+$("rr").onchange=()=>{stop();$("gps").value="";acc=null;$("st").textContent=""};
+$("getGps").onclick=()=>{
+  stop();$("gps").value="";acc=null;
+  if(!navigator.geolocation){$("st").textContent="❌ GPS ಸೌಲಭ್ಯವಿಲ್ಲ";return}
+  $("st").textContent="⏳ GPS ಹುಡುಕುತ್ತಿದೆ...";
+  const done=()=>{stop();$("st").textContent=acc===null?"❌ GPS ಸಿಗಲಿಲ್ಲ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ":"✅ ನಿಖರತೆ ±"+acc+" ಮೀ."};
+  timer=setTimeout(done,60000);
+  watch=navigator.geolocation.watchPosition(p=>{
+    const a=Math.round(p.coords.accuracy);if(acc!==null&&a>=acc)return;
+    acc=a;$("gps").value=p.coords.latitude.toFixed(6)+", "+p.coords.longitude.toFixed(6);
+    $("st").textContent="⏳ ±"+a+" ಮೀ.";if(a<=20)done();
+  },e=>{if(e.code===1){stop();$("st").textContent="❌ Location ಅನುಮತಿ Allow ಮಾಡಿ"}},{enableHighAccuracy:true,maximumAge:0});
+};
+function show(){
+  const all=Object.values(tags).reverse();$("count").textContent="ಟ್ಯಾಗ್ ಆಗಿರುವುದು: "+all.length;$("saved").textContent="";
+  all.slice(0,10).forEach(t=>row($("saved"),t.rr+" — "+t.name,"Pole "+t.pole+" • "+t.gps,()=>pick([t.rr,t.aid,t.name])));
+}
+$("form").onsubmit=e=>{
+  e.preventDefault();
+  if(!$("gps").value){alert("ಮೊದಲು GPS ಪಡೆಯಿರಿ");return}
+  stop();const t={};F.forEach(k=>t[k]=$(k).value.trim());t.acc=acc;t.time=new Date().toLocaleString("en-GB");
+  const next={...tags};delete next[t.rr];next[t.rr]=t;
+  if(!store("tag_entries",next))return;
+  tags=next;show();["rr","aid","name","pole","gps","q"].forEach(k=>$(k).value="");acc=null;$("st").textContent="✅ Save ಆಗಿದೆ";
+};
+$("export").onclick=()=>{
+  const keys=[...F,"acc","time"];
+  const esc=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const head="RR_No,Account_ID,Name,Pole_No,DTC_Name,DTLMS_Code,Feeder,GPS,Accuracy_m,Time";
+  const csv=[head,...Object.values(tags).map(t=>keys.map(k=>esc(t[k])).join(","))].join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv"}));
+  a.download="D1_GPS_Tagging_"+new Date().toISOString().slice(0,10)+".csv";a.click();
+};
+info();show();
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js");
+</script></body></html>
