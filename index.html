@@ -14,7 +14,7 @@ small{color:#475569}
 </style></head><body>
 <h1>GESCOM D1 — GPS ಟ್ಯಾಗಿಂಗ್</h1>
 <div class="box">
-<label for="file">ಗ್ರಾಹಕರ ಪಟ್ಟಿ CSV (RR No, Account ID, Name)</label>
+<label for="file">ಗ್ರಾಹಕರ ಪಟ್ಟಿ CSV (RR No, Account ID, Name, Rev Balance )</label>
 <input type="file" id="file" accept=".csv,text/csv">
 <small id="listInfo"></small>
 </div>
@@ -112,7 +112,7 @@ $("form").onsubmit=e=>{
 $("export").onclick=()=>{
   const keys=[...F,"acc","time"];
   const esc=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
-  const head="RR_No,Account_ID,Name,Pole_No,DTC_Name,DTLMS_Code,Feeder,GPS,Accuracy_m,Time";
+  const head="RR_No,Account_ID,Name,Rev balance,Pole_No,DTC_Name,DTLMS_Code,Feeder,GPS,Accuracy_m,Time";
   const csv=[head,...Object.values(tags).map(t=>keys.map(k=>esc(t[k])).join(","))].join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv"}));
   a.download="D1_GPS_Tagging_"+new Date().toISOString().slice(0,10)+".csv";a.click();
