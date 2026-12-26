@@ -30,6 +30,8 @@ small{color:#475569}
 <label for="rr">RR No</label><input id="rr">
 <label for="aid">Account ID</label><input id="aid" inputmode="numeric">
 <label for="name">Name / ಹೆಸರು</label><input id="name">
+<label for="mob">ಮೊಬೈಲ್ ಸಂಖ್ಯೆ</label><input id="mob" type="tel" inputmode="numeric" autocomplete="off">
+<button type="button" class="g" id="saveMob">📱 ಮೊಬೈಲ್ ಮಾತ್ರ Update ಮಾಡಿ</button><small id="mobSt"></small>
 <label for="pole">Pole ಸಂಖ್ಯೆ</label><input id="pole" required>
 <label for="dtc">ಪರಿವರ್ತಕದ ಹೆಸರು</label><input id="dtc">
 <label for="dtlms">ಪರಿವರ್ತಕದ DTLMS ಕೋಡ್</label><input id="dtlms">
@@ -43,7 +45,8 @@ small{color:#475569}
 <button type="submit">💾 Save</button>
 </form>
 <div class="box"><b id="count"></b><div id="saved"></div>
-<button class="g" id="export">📥 Excel (CSV) Export</button></div>
+<button class="g" id="export">📥 Excel (CSV) Export</button>
+<button class="h" id="exportMob">📱 ಮೊಬೈಲ್ ಬದಲಾವಣೆ Export</button></div>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -187,16 +190,43 @@ function detail(obj){
   for(const [k,v] of Object.entries(obj||{})){const d=document.createElement("div"),b=document.createElement("b");b.textContent=k+": ";d.append(b,v||"—");$("detail").append(d)}
 }
 function stop(){if(watch!==null)navigator.geolocation.clearWatch(watch);clearTimeout(timer);watch=null}
+let mobs=load("mobile_updates",{});
+const listMobile=x=>x?x.MOBILE||x.Mobile||x.mobile||"":"";
+const cleanMob=v=>v.replace(/[\s-]/g,"").replace(/^(\+91|91(?=\d{10}$)|0(?=\d{10}$))/,"");
+// Returns false if the typed number is wrong; records it only if it differs from the list
+function saveMobile(strict){
+  const aid=$("aid").value.trim(),rr=$("rr").value.trim(),k=keyOf(aid,rr);
+  const found=extra?null:find(aid,rr),x=extra||(found?asObject(found):null);
+  const before=mobs[k]?.old??listMobile(x),now=cleanMob($("mob").value.trim());
+  const current=mobs[k]?.new??listMobile(x);
+  if(now===current||(!now&&!strict))return true;
+  if(!/^[6-9]\d{9}$/.test(now)){alert("ಸರಿಯಾದ 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಹಾಕಿ");return false}
+  const next={...mobs,[k]:{rr,aid,name:$("name").value.trim(),mr:x?.MR||"",old:before,new:now,time:new Date().toLocaleString("en-GB")}};
+  if(!store("mobile_updates",next))return false;
+  mobs=next;$("mob").value=now;return true;
+}
+$("saveMob").onclick=()=>{
+  const aid=$("aid").value.trim(),rr=$("rr").value.trim();
+  if(!aid&&!rr){alert("ಮೊದಲು ಗ್ರಾಹಕರನ್ನು ಆಯ್ಕೆ ಮಾಡಿ");return}
+  const prev=mobs[keyOf(aid,rr)]?.time,had=mobs;
+  if(!saveMobile(true))return;
+  $("mobSt").textContent=had===mobs?"ಸಂಖ್ಯೆ ಬದಲಾಗಿಲ್ಲ":"✅ ಮೊಬೈಲ್ Update ಆಗಿದೆ";
+};
+$("exportMob").onclick=()=>{
+  const all=Object.values(mobs);
+  if(!all.length){alert("ಇನ್ನೂ ಮೊಬೈಲ್ ಬದಲಾವಣೆ ಇಲ್ಲ");return}
+  download("D1_Mobile_Updates","RR_No,Account_ID,Name,MR,Old_Mobile,New_Mobile,Time",all.map(m=>[m.rr,m.aid,m.name,m.mr,m.old,m.new,m.time]));
+};
 function pick(c){
   stop();const old=tags[keyOf(c.aid,c.rr)];
   extra=c.x?asObject(c.x):old?.x||null;detail(extra);
-  $("rr").value=c.rr;$("aid").value=c.aid;$("name").value=c.name;
+  $("rr").value=c.rr;$("aid").value=c.aid;$("name").value=c.name;$("mob").value=mobs[keyOf(c.aid,c.rr)]?.new??listMobile(extra);$("mobSt").textContent="";
   $("pole").value=old?.pole||"";$("gps").value=old?.gps||"";["msn","fr","mtype"].forEach(k=>$(k).value=old?.[k]||"");acc=old?.acc??null;
   if(old)["dtc","dtlms","feeder"].forEach(k=>$(k).value=old[k]);
   $("st").textContent="";$("results").textContent="";$("form").scrollIntoView();
 }
 // RR changed by hand: GPS captured for another consumer must not carry over
-$("rr").onchange=$("aid").onchange=()=>{stop();extra=null;detail(null);$("gps").value="";acc=null;$("st").textContent=""};
+$("rr").onchange=$("aid").onchange=()=>{stop();extra=null;detail(null);$("mob").value="";$("mobSt").textContent="";$("gps").value="";acc=null;$("st").textContent=""};
 $("getGps").onclick=()=>{
   stop();$("gps").value="";acc=null;
   if(!navigator.geolocation){$("st").textContent="❌ GPS ಸೌಲಭ್ಯವಿಲ್ಲ";return}
@@ -217,23 +247,27 @@ $("form").onsubmit=e=>{
   e.preventDefault();
   if(!$("gps").value){alert("ಮೊದಲು GPS ಪಡೆಯಿರಿ");return}
   if(!$("rr").value.trim()&&!$("aid").value.trim()){alert("RR No ಅಥವಾ Account ID ಹಾಕಿ");return}
+  if(!saveMobile(false))return;
   stop();const t={};F.forEach(k=>t[k]=$(k).value.trim());t.acc=acc;t.time=new Date().toLocaleString("en-GB");
   const found=extra?null:find(t.aid,t.rr);t.x=extra||(found?asObject(found):null);
   const k=keyOf(t.aid,t.rr),next={...tags};delete next[k];next[k]=t;
   if(!store("tag_entries",next))return;
-  tags=next;show();["rr","aid","name","pole","gps","msn","fr","mtype","q"].forEach(k=>$(k).value="");acc=null;extra=null;detail(null);$("st").textContent="✅ Save ಆಗಿದೆ";
+  tags=next;show();["rr","aid","name","mob","pole","gps","msn","fr","mtype","q"].forEach(k=>$(k).value="");acc=null;extra=null;detail(null);$("st").textContent="✅ Save ಆಗಿದೆ";
 };
+function download(name,header,rows){
+  const esc=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s)&&isNaN(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const csv=[header,...rows.map(r=>r.map(esc).join(","))].join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv"}));
+  a.download=name+"_"+new Date().toISOString().slice(0,10)+".csv";a.click();
+}
 $("export").onclick=()=>{
   const keys=[...F,"acc","time"];
-  const esc=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s)&&isNaN(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
   const rows=Object.values(tags).map(t=>{const f=t.x?null:find(t.aid,t.rr);return{t,x:t.x||(f?asObject(f):{})}});
   // Columns from the customer list, without repeating RR, Account ID and Name
   const same=["rrno","rr","rrnumber","accountid","accid","acid","name","consumername"];
   const cols=[...new Set([...head,...rows.flatMap(r=>Object.keys(r.x))])].filter(h=>!same.includes(h.toLowerCase().replace(/[^a-z]/g,"")));
   const first="RR_No,Account_ID,Name,Pole_No,DTC_Name,DTLMS_Code,Feeder,GPS,Meter_Sl_No,Final_Reading,Meter_Type,Accuracy_m,Time".split(",");
-  const csv=[[...first,...cols].map(esc).join(","),...rows.map(r=>[...keys.map(k=>r.t[k]),...cols.map(c=>r.x[c])].map(esc).join(","))].join("\n");
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv"}));
-  a.download="D1_GPS_Tagging_"+new Date().toISOString().slice(0,10)+".csv";a.click();
+  download("D1_GPS_Tagging",[...first,"New_Mobile",...cols].join(","),rows.map(r=>[...keys.map(k=>r.t[k]),mobs[keyOf(r.t.aid,r.t.rr)]?.new,...cols.map(c=>r.x[c])]));
 };
 // Entries saved by the earlier version were keyed by RR No
 tags=Object.fromEntries(Object.values(tags).map(t=>[keyOf(t.aid,t.rr),t]));
