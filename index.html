@@ -90,6 +90,7 @@
   th { background: #f8fafc; color: var(--muted); font-weight: 700; }
   .muted { color: var(--muted); font-size: 12px; }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 
@@ -230,17 +231,17 @@
     <!-- 3. CUSTOMERS LIST -->
     <section id="customers" class="page">
       <div class="card">
-        <h3>👥 ಗ್ರಾಹಕರ ಪಟ್ಟಿ (CSV Import)</h3>
-        <p class="muted">CSV Header ಹೀಗಿರಲಿ: <b>RR No, Account ID, Name</b></p>
+        <h3>👥 ಗ್ರಾಹಕರ ಪಟ್ಟಿ (Excel / CSV Import)</h3>
+        <p class="muted"><b>Excel (.xlsx, .xls)</b> ಅಥವಾ <b>CSV (.csv)</b> ಫೈಲ್ ಅನ್ನು ನೇರವಾಗಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.<br>Header ಫಾರ್ಮ್ಯಾಟ್: <b>SL NO, TR, ACC ID, RR NO, NAME, AD1, STATUS, MR, BD, MOBILE, arrears, demand, collection, Last payment date, Rev_balance</b></p>
         <div class="form-grid" style="margin-bottom:12px">
-          <div class="field"><input type="file" id="csvFile" accept=".csv,text/csv"></div>
-          <div class="field"><button class="btn-primary" onclick="importCSV()">⬆ CSV ಲೋಡ್ ಮಾಡಿ</button></div>
+          <div class="field"><input type="file" id="csvFile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></div>
+          <div class="field"><button class="btn-primary" onclick="importCSV()">⬆ Excel / CSV ಲೋಡ್ ಮಾಡಿ</button></div>
         </div>
-        <div class="field"><input id="custSearch" placeholder="ಪಟ್ಟಿಯಲ್ಲಿ ಹುಡುಕಿ..." oninput="renderCustomers()"></div>
+        <div class="field"><input id="custSearch" placeholder="RR NO / ACC ID / NAME / MOBILE / MR ಹುಡುಕಿ..." oninput="renderCustomers()"></div>
         <p id="csvInfo" class="muted" style="margin-top:8px"></p>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>RR No</th><th>Account ID</th><th>ಹೆಸರು</th><th>ಸ್ಥಿತಿ</th><th>ಆಯ್ಕೆ</th></tr></thead>
+            <thead><tr><th>RR NO</th><th>ACC ID</th><th>NAME</th><th>MOBILE</th><th>MR</th><th>Rev_balance</th><th>STATUS</th><th>GPS</th><th>ಆಯ್ಕೆ</th></tr></thead>
             <tbody id="custTable"></tbody>
           </table>
         </div>
@@ -250,10 +251,18 @@
     <!-- 4. PAID ENTRY -->
     <section id="paid" class="page">
       <div class="card">
+        <h3>🔍 ಗ್ರಾಹಕರನ್ನು ಹುಡುಕಿ (Auto-fill)</h3>
+        <div class="field">
+          <input id="paidSearch" placeholder="RR NO / ACC ID / NAME / MOBILE ಟೈಪ್ ಮಾಡಿ..." oninput="searchCustomers('paidSearch','paidSearchRes','paid')">
+        </div>
+        <div id="paidSearchRes" class="search-results hidden"></div>
+      </div>
+      <div class="card">
         <h3>₹ Paid Entry</h3>
         <form id="paidForm" class="form-grid">
           <div class="field"><label>RR No *</label><input id="p_rr" required></div>
           <div class="field"><label>Account ID</label><input id="p_aid"></div>
+          <div class="field full hidden" id="p_info_box" style="background:#f8fafc;padding:8px 10px;border-radius:8px;border:1px solid #e2e8f0;font-size:12px;color:#334155"></div>
           <div class="field"><label>ಗ್ರಾಹಕರ ಹೆಸರು</label><input id="p_name"></div>
           <div class="field"><label>ಪಾವತಿ ಮೊತ್ತ (₹) *</label><input id="p_amt" type="number" step="0.01" required></div>
           <div class="field"><label>ರಸೀದಿ / Receipt No</label><input id="p_rec"></div>
@@ -276,10 +285,18 @@
     <!-- 5. DISCONNECTION -->
     <section id="disc" class="page">
       <div class="card">
+        <h3>🔍 ಗ್ರಾಹಕರನ್ನು ಹುಡುಕಿ (Auto-fill)</h3>
+        <div class="field">
+          <input id="discSearch" placeholder="RR NO / ACC ID / NAME / MOBILE ಟೈಪ್ ಮಾಡಿ..." oninput="searchCustomers('discSearch','discSearchRes','disc')">
+        </div>
+        <div id="discSearchRes" class="search-results hidden"></div>
+      </div>
+      <div class="card">
         <h3>⚡ Disconnection Entry</h3>
         <form id="discForm" class="form-grid">
           <div class="field"><label>RR No *</label><input id="d_rr" required></div>
           <div class="field"><label>Account ID</label><input id="d_aid"></div>
+          <div class="field full hidden" id="d_info_box" style="background:#f8fafc;padding:8px 10px;border-radius:8px;border:1px solid #e2e8f0;font-size:12px;color:#334155"></div>
           <div class="field"><label>ಗ್ರಾಹಕರ ಹೆಸರು</label><input id="d_name"></div>
           <div class="field"><label>ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (Mobile No)</label><input id="d_mob" type="tel" maxlength="10" placeholder="10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ"></div>
           <div class="field"><label>ಮೀಟರ್ SL ಸಂಖ್ಯೆ (Meter SL No)</label><input id="d_meter_sl" placeholder="ಮೀಟರ್ SL No"></div>
@@ -288,9 +305,9 @@
           <div class="field"><label>ದಿನಾಂಕ *</label><input id="d_date" type="date" required></div>
           <div class="field"><label>ಸ್ಥಿತಿ</label>
             <select id="d_status">
-              <option>ಕಡಿತಗೊಳಿಸಲಾಗಿದೆ</option>
+              <option>ಪೂರ್ಣಗೊಂಡಿದೆ</option>
               <option>ಪ್ರಯತ್ನಿಸಲಾಗಿದೆ</option>
-              <option>Long Diss ಸಂಪರ್ಕ ಕಡಿತ ಇದೆ</option>
+              <option>ಬಾಕಿ ಇದೆ</option>
               <option>ಸಂಪರ್ಕ ಮರುಸ್ಥಾಪನೆ</option>
             </select>
           </div>
@@ -418,43 +435,154 @@ function parseCSV(t) {
 
 async function importCSV() {
   const f = $('csvFile').files[0];
-  if (!f) { alert('ಮೊದಲು CSV ಫೈಲ್ ಆಯ್ಕೆ ಮಾಡಿ'); return; }
-  const rows = parseCSV((await f.text()).replace(/^\uFEFF/, ''));
-  const h = (rows.shift() || []).map(x => x.toLowerCase().replace(/[^a-z]/g, ''));
+  if (!f) { alert('ಮೊದಲು Excel (.xlsx/.xls) ಅಥವಾ CSV ಫೈಲ್ ಆಯ್ಕೆ ಮಾಡಿ'); return; }
+  const ext = (f.name || '').split('.').pop().toLowerCase();
+  let rows = [];
+  if (ext === 'xlsx' || ext === 'xls') {
+    if (typeof XLSX === 'undefined') {
+      alert('Excel ಓದುವ ಲೈಬ್ರರಿ ಲೋಡ್ ಆಗಿಲ್ಲ. ದಯವಿಟ್ಟು ಇಂಟರ್ನೆಟ್ ಕನೆಕ್ಷನ್ ಪರಿಶೀಲಿಸಿ ಅಥವಾ CSV ಫೈಲ್ ಬಳಸಿ.');
+      return;
+    }
+    const buf = await f.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    const firstSheet = wb.SheetNames[0];
+    const ws = wb.Sheets[firstSheet];
+    rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+  } else {
+    rows = parseCSV((await f.text()).replace(/^\uFEFF/, ''));
+  }
+  const h = (rows.shift() || []).map(x => x.toLowerCase().replace(/[^a-z0-9]/g, ''));
   const idx = (...names) => h.findIndex(x => names.includes(x));
-  const r = idx('rrno', 'rr', 'rrnumber'), a = idx('accountid', 'accid', 'acid'), n = idx('name', 'consumername');
-  if (r < 0 || a < 0 || n < 0) { alert('CSV ಮೊದಲ ಸಾಲು ಹೀಗಿರಲಿ: RR No, Account ID, Name'); return; }
-  customers = rows.filter(x => x[r]).map(x => ({ rr: x[r].trim(), aid: (x[a] || '').trim(), name: (x[n] || '').trim() }));
+  const r = idx('rrno', 'rr', 'rrnumber');
+  const a = idx('accid', 'accountid', 'acid');
+  const n = idx('name', 'consumername');
+  if (r < 0 || a < 0 || n < 0) {
+    alert('Header ಸರಿ ಇಲ್ಲ! ದಯವಿಟ್ಟು RR NO, ACC ID, NAME ಕಾಲಂಗಳು ಇರುವ Excel/CSV ಫೈಲ್ ಆಯ್ಕೆ ಮಾಡಿ.');
+    return;
+  }
+  const cSl = idx('slno', 'sl');
+  const cTr = idx('tr', 'tariff');
+  const cAd1 = idx('ad1', 'address', 'addr');
+  const cSt = idx('status');
+  const cMr = idx('mr', 'mrcode');
+  const cBd = idx('bd');
+  const cMob = idx('mobile', 'mobileno', 'phone');
+  const cArr = idx('arrears');
+  const cDem = idx('demand');
+  const cCol = idx('collection');
+  const cLpd = idx('lastpaymentdate', 'lastpaydate', 'lpd');
+  const cRev = idx('revbalance', 'balance');
+
+  const g = (row, i) => (i >= 0 && row[i] !== undefined) ? String(row[i]).trim() : '';
+
+  customers = rows.filter(x => x[r] && String(x[r]).trim()).map(x => ({
+    sl: g(x, cSl),
+    tr: g(x, cTr),
+    aid: g(x, a),
+    rr: g(x, r),
+    name: g(x, n),
+    ad1: g(x, cAd1),
+    status: g(x, cSt),
+    mr: g(x, cMr),
+    bd: g(x, cBd),
+    mob: g(x, cMob),
+    arrears: g(x, cArr),
+    demand: g(x, cDem),
+    collection: g(x, cCol),
+    lpd: g(x, cLpd),
+    rev: g(x, cRev)
+  }));
   if (write('customers', customers)) {
     alert(customers.length + ' ಗ್ರಾಹಕರು ಯಶಸ್ವಿಯಾಗಿ ಲೋಡ್ ಆಗಿದ್ದಾರೆ!');
     refreshAll();
   }
 }
 
-// Search & Auto-fill for GPS
-function searchForGPS() {
-  const q = $('gpsSearch').value.trim().toLowerCase();
-  const res = $('gpsSearchRes');
+function findCustByRR(rr) {
+  const key = String(rr || '').trim().toLowerCase();
+  return customers.find(c => String(c.rr || '').trim().toLowerCase() === key);
+}
+
+function searchCustomers(inputId, resId, target) {
+  const q = $(inputId).value.trim().toLowerCase();
+  const res = $(resId);
   if (q.length < 2) { res.classList.add('hidden'); return; }
-  const matches = customers.filter(c => (c.rr + ' ' + c.aid + ' ' + c.name).toLowerCase().includes(q)).slice(0, 10);
-  if (!matches.length) { res.innerHTML = '<div class="search-item muted">ಯಾವುದೇ ಗ್ರಾಹಕರು ಸಿಗಲಿಲ್ಲ</div>'; }
-  else {
+  const matches = customers.filter(c =>
+    [c.rr, c.aid, c.name, c.mob, c.mr, c.ad1].join(' ').toLowerCase().includes(q)
+  ).slice(0, 12);
+  if (!matches.length) {
+    res.innerHTML = '<div class="search-item muted">ಯಾವುದೇ ಗ್ರಾಹಕರು ಸಿಗಲಿಲ್ಲ</div>';
+  } else {
     res.innerHTML = matches.map(c => `
-      <div class="search-item" onclick="pickCustomer('${esc(c.rr)}','${esc(c.aid)}','${esc(c.name)}')">
-        <div><b>${esc(c.rr)}</b> — ${esc(c.name)}<br><small class="muted">ID: ${esc(c.aid)}</small></div>
-        <span class="badge ${gps[c.rr] ? 'badge-ok' : 'badge-pending'}">${gps[c.rr] ? '✅ ಆಗಿದೆ' : 'ಬಾಕಿ'}</span>
+      <div class="search-item" onclick="pickFor('${target}','${esc(c.rr).replace(/'/g,"\\'")}')">
+        <div>
+          <b>${esc(c.rr)}</b> — ${esc(c.name)}
+          <br><small class="muted">ID: ${esc(c.aid)}${c.mob ? ' • ' + esc(c.mob) : ''}${c.mr ? ' • MR: ' + esc(c.mr) : ''}</small>
+        </div>
+        <span class="badge ${target==='gps' ? (gps[c.rr] ? 'badge-ok' : 'badge-pending') : 'badge-ok'}">${target==='gps' ? (gps[c.rr] ? '✅ ಆಗಿದೆ' : 'ಬಾಕಿ') : (c.rev ? '₹'+esc(c.rev) : 'Select')}</span>
       </div>`).join('');
   }
   res.classList.remove('hidden');
 }
 
-function pickCustomer(rr, aid, name) {
+function searchForGPS() {
+  searchCustomers('gpsSearch', 'gpsSearchRes', 'gps');
+}
+
+function pickFor(target, rr) {
+  const c = findCustByRR(rr);
+  if (!c) return;
+  if (target === 'gps') {
+    pickCustomer(c.rr, c.aid, c.name, c.mob);
+  } else if (target === 'paid') {
+    $('p_rr').value = c.rr;
+    $('p_aid').value = c.aid;
+    $('p_name').value = c.name;
+    const info = [
+      c.tr ? 'TR: ' + c.tr : '',
+      c.mr ? 'MR: ' + c.mr : '',
+      c.mob ? 'Mob: ' + c.mob : '',
+      c.arrears ? 'Arrears: ₹' + c.arrears : '',
+      c.demand ? 'Demand: ₹' + c.demand : '',
+      c.rev ? 'Rev Balance: ₹' + c.rev : '',
+      c.lpd ? 'Last Pay: ' + c.lpd : ''
+    ].filter(Boolean).join(' | ');
+    if (info) { $('p_info_box').textContent = info; $('p_info_box').classList.remove('hidden'); }
+    $('paidSearchRes').classList.add('hidden');
+    $('paidSearch').value = '';
+    showPage('paid');
+  } else if (target === 'disc') {
+    $('d_rr').value = c.rr;
+    $('d_aid').value = c.aid;
+    $('d_name').value = c.name;
+    if (c.mob) $('d_mob').value = c.mob;
+    const bal = parseFloat(c.rev);
+    const arr = parseFloat(c.arrears);
+    if (!isNaN(bal) && bal !== 0) $('d_arrears').value = c.rev;
+    else if (!isNaN(arr) && arr !== 0) $('d_arrears').value = c.arrears;
+    const info = [
+      c.tr ? 'TR: ' + c.tr : '',
+      c.mr ? 'MR: ' + c.mr : '',
+      c.status ? 'Status: ' + c.status : '',
+      c.ad1 ? 'Addr: ' + c.ad1 : '',
+      c.demand ? 'Demand: ₹' + c.demand : '',
+      c.lpd ? 'Last Pay: ' + c.lpd : ''
+    ].filter(Boolean).join(' | ');
+    if (info) { $('d_info_box').textContent = info; $('d_info_box').classList.remove('hidden'); }
+    $('discSearchRes').classList.add('hidden');
+    $('discSearch').value = '';
+    showPage('disc');
+  }
+}
+
+function pickCustomer(rr, aid, name, mob) {
   stopGPS();
+  const c = findCustByRR(rr);
   const old = gps[rr];
   $('g_rr').value = rr;
-  $('g_aid').value = aid;
-  $('g_name').value = name;
-  $('g_mob').value = old?.mob || '';
+  $('g_aid').value = aid || c?.aid || '';
+  $('g_name').value = name || c?.name || '';
+  $('g_mob').value = old?.mob || mob || c?.mob || '';
   $('g_pole').value = old?.pole || '';
   $('g_dlms_type').value = old?.dlmsType || 'DLMS';
   $('g_dtc').value = old?.dtc || '';
@@ -469,7 +597,23 @@ function pickCustomer(rr, aid, name) {
   showPage('gps');
 }
 
-$('g_rr').onchange = () => { stopGPS(); $('g_gps').value = ''; bestAcc = null; $('gpsStatus').textContent = ''; };
+$('g_rr').onchange = () => {
+  stopGPS(); $('g_gps').value = ''; bestAcc = null; $('gpsStatus').textContent = '';
+  const c = findCustByRR($('g_rr').value);
+  if (c) {
+    if (!$('g_aid').value) $('g_aid').value = c.aid;
+    if (!$('g_name').value) $('g_name').value = c.name;
+    if (!$('g_mob').value && c.mob) $('g_mob').value = c.mob;
+  }
+};
+$('p_rr').onchange = () => {
+  const c = findCustByRR($('p_rr').value);
+  if (c) pickFor('paid', c.rr);
+};
+$('d_rr').onchange = () => {
+  const c = findCustByRR($('d_rr').value);
+  if (c) pickFor('disc', c.rr);
+};
 
 // Accurate GPS Tracking
 function stopGPS() {
@@ -539,6 +683,7 @@ $('paidForm').onsubmit = e => {
     logAct(item.rr, 'Paid Entry');
     e.target.reset();
     $('p_date').value = new Date().toISOString().slice(0, 10);
+    $('p_info_box').classList.add('hidden');
     alert('✅ Paid Entry ಉಳಿಸಲಾಗಿದೆ!');
     refreshAll();
   }
@@ -560,6 +705,7 @@ $('discForm').onsubmit = e => {
     logAct(item.rr, 'Disconnection');
     e.target.reset();
     $('d_date').value = new Date().toISOString().slice(0, 10);
+    $('d_info_box').classList.add('hidden');
     alert('✅ Disconnection Entry ಉಳಿಸಲಾಗಿದೆ!');
     refreshAll();
   }
@@ -569,15 +715,26 @@ $('discForm').onsubmit = e => {
 function renderCustomers() {
   const q = ($('custSearch').value || '').toLowerCase();
   $('csvInfo').textContent = `ಒಟ್ಟು ಲೋಡ್ ಆದ ಗ್ರಾಹಕರು: ${customers.length}`;
-  const list = customers.filter(c => (c.rr + c.aid + c.name).toLowerCase().includes(q)).slice(0, 150);
-  $('custTable').innerHTML = list.map(c => `
+  const list = customers.filter(c => [c.rr, c.aid, c.name, c.mob, c.mr, c.ad1].join(' ').toLowerCase().includes(q)).slice(0, 150);
+  $('custTable').innerHTML = list.map(c => {
+    const rrEsc = esc(c.rr).replace(/'/g, "\\'");
+    return `
     <tr>
       <td><b>${esc(c.rr)}</b></td>
       <td>${esc(c.aid)}</td>
       <td>${esc(c.name)}</td>
+      <td>${esc(c.mob || '-')}</td>
+      <td>${esc(c.mr || '-')}</td>
+      <td>${c.rev ? '₹' + esc(c.rev) : (c.arrears ? '₹' + esc(c.arrears) : '-')}</td>
+      <td>${esc(c.status || '-')}</td>
       <td><span class="badge ${gps[c.rr] ? 'badge-ok' : 'badge-pending'}">${gps[c.rr] ? 'ಪೂರ್ಣ' : 'ಬಾಕಿ'}</span></td>
-      <td><button class="btn-light" style="padding:4px 8px;font-size:11px" onclick="pickCustomer('${esc(c.rr)}','${esc(c.aid)}','${esc(c.name)}')">GPS Entry</button></td>
-    </tr>`).join('') || '<tr><td colspan="5" class="muted">ಯಾವುದೇ ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
+      <td style="white-space:nowrap">
+        <button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="pickFor('gps','${rrEsc}')">GPS</button>
+        <button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="pickFor('paid','${rrEsc}')">₹</button>
+        <button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="pickFor('disc','${rrEsc}')">⚡</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="9" class="muted">ಯಾವುದೇ ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
 }
 
 function refreshAll() {
