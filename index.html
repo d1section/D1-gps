@@ -283,16 +283,18 @@
           <div class="field"><label>ಗ್ರಾಹಕರ ಹೆಸರು</label><input id="d_name"></div>
           <div class="field"><label>ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (Mobile No)</label><input id="d_mob" type="tel" maxlength="10" placeholder="10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ"></div>
           <div class="field"><label>ಮೀಟರ್ SL ಸಂಖ್ಯೆ (Meter SL No)</label><input id="d_meter_sl" placeholder="ಮೀಟರ್ SL No"></div>
+          <div class="field"><label>ಅಂತಿಮ ರೀಡಿಂಗ್ (Final Reading - FR)</label><input id="d_fr" type="number" step="0.01" placeholder="FR"></div>
+          <div class="field"><label>ಬಾಕಿ ಮೊತ್ತ (Arrears Amount ₹)</label><input id="d_arrears" type="number" step="0.01" placeholder="₹"></div>
           <div class="field"><label>ದಿನಾಂಕ *</label><input id="d_date" type="date" required></div>
           <div class="field"><label>ಸ್ಥಿತಿ</label>
             <select id="d_status">
-              <option>ಪೂರ್ಣಗೊಂಡಿದೆ</option>
+              <option>ಕಡಿತಗೊಳಿಸಲಾಗಿದೆ</option>
               <option>ಪ್ರಯತ್ನಿಸಲಾಗಿದೆ</option>
-              <option>ಬಾಕಿ ಇದೆ</option>
+              <option>Long Diss ಸಂಪರ್ಕ ಕಡಿತ ಇದೆ</option>
               <option>ಸಂಪರ್ಕ ಮರುಸ್ಥಾಪನೆ</option>
             </select>
           </div>
-          <div class="field"><label>ಕಾರಣ / ಟಿಪ್ಪಣಿ</label><input id="d_note"></div>
+          <div class="field full"><label>Remarks / ಟಿಪ್ಪಣಿ</label><input id="d_note" placeholder="ಕಾರಣ / ಟಿಪ್ಪಣಿ ನಮೂದಿಸಿ"></div>
           <div class="field full"><button type="submit" class="btn-primary">💾 Disconnection ಉಳಿಸಿ</button></div>
         </form>
       </div>
@@ -300,7 +302,7 @@
         <h3>Disconnection ದಾಖಲೆಗಳು</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>ದಿನಾಂಕ</th><th>RR No</th><th>ಹೆಸರು</th><th>Mobile</th><th>Meter SL</th><th>ಸ್ಥಿತಿ</th><th>ಟಿಪ್ಪಣಿ</th></tr></thead>
+            <thead><tr><th>ದಿನಾಂಕ</th><th>RR No</th><th>ಹೆಸರು</th><th>Mobile</th><th>Meter SL</th><th>FR</th><th>Arrears</th><th>ಸ್ಥಿತಿ</th><th>Remarks</th></tr></thead>
             <tbody id="discTable"></tbody>
           </table>
         </div>
@@ -548,6 +550,8 @@ $('discForm').onsubmit = e => {
     rr: $('d_rr').value.trim(), aid: $('d_aid').value.trim(), name: $('d_name').value.trim(),
     mob: $('d_mob').value.trim(),
     meterSl: $('d_meter_sl').value.trim(),
+    fr: $('d_fr').value.trim(),
+    arrears: $('d_arrears').value.trim(),
     date: $('d_date').value, status: $('d_status').value, note: $('d_note').value.trim(),
     user: user?.name || ''
   };
@@ -596,8 +600,8 @@ function refreshAll() {
   ).join('') || '<tr><td colspan="5" class="muted">ಇನ್ನೂ ಯಾವುದೇ ಪಾವತಿ ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
 
   $('discTable').innerHTML = disc.slice().reverse().slice(0, 15).map(d =>
-    `<tr><td>${esc(d.date)}</td><td><b>${esc(d.rr)}</b></td><td>${esc(d.name)}</td><td>${esc(d.mob || '-')}</td><td>${esc(d.meterSl || '-')}</td><td>${esc(d.status)}</td><td>${esc(d.note)}</td></tr>`
-  ).join('') || '<tr><td colspan="7" class="muted">ಇನ್ನೂ ಯಾವುದೇ Disconnection ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
+    `<tr><td>${esc(d.date)}</td><td><b>${esc(d.rr)}</b></td><td>${esc(d.name)}</td><td>${esc(d.mob || '-')}</td><td>${esc(d.meterSl || '-')}</td><td>${esc(d.fr || '-')}</td><td>${d.arrears ? '₹' + esc(d.arrears) : '-'}</td><td>${esc(d.status)}</td><td>${esc(d.note || '-')}</td></tr>`
+  ).join('') || '<tr><td colspan="9" class="muted">ಇನ್ನೂ ಯಾವುದೇ Disconnection ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
 
   renderCustomers();
 }
@@ -621,8 +625,8 @@ function exportPaid() {
   downloadFile('D1_Paid_Entries_' + new Date().toISOString().slice(0,10) + '.csv', [head, ...rows].join('\n'));
 }
 function exportDisc() {
-  const head = 'Date,RR_No,Account_ID,Name,Mobile_No,Meter_SL_No,Status,Note,Staff';
-  const rows = disc.map(t => [t.date,t.rr,t.aid,t.name,t.mob,t.meterSl,t.status,t.note,t.user].map(csvEsc).join(','));
+  const head = 'Date,RR_No,Account_ID,Name,Mobile_No,Meter_SL_No,Final_Reading_FR,Arrears_Amount,Status,Remarks,Staff';
+  const rows = disc.map(t => [t.date,t.rr,t.aid,t.name,t.mob,t.meterSl,t.fr,t.arrears,t.status,t.note,t.user].map(csvEsc).join(','));
   downloadFile('D1_Disconnection_' + new Date().toISOString().slice(0,10) + '.csv', [head, ...rows].join('\n'));
 }
 function exportFullBackup() {
