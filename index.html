@@ -18,20 +18,24 @@
   button:active { transform: scale(0.98); }
   .hidden { display: none !important; }
 
-  /* Login Screen */
-  .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: linear-gradient(135deg, var(--navy), #1e5688); }
-  .login-card { background: var(--white); border-radius: 16px; padding: 28px; width: min(400px, 100%); box-shadow: 0 20px 50px rgba(0,0,0,0.3); text-align: center; }
-  .login-card .logo { font-size: 40px; margin-bottom: 8px; }
-  .login-card h2 { margin: 0 0 4px; color: var(--navy); }
-  .login-card p { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
-  .login-card .field { text-align: left; margin-bottom: 14px; }
+  /* Redesigned Login Screen */
+  .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: linear-gradient(145deg, #0b1f3a 0%, #102b4e 50%, #1d5fa7 100%); }
+  .login-card { background: var(--white); border-radius: 20px; padding: 30px 24px; width: min(400px, 100%); box-shadow: 0 24px 60px rgba(0,0,0,0.35); text-align: center; }
+  .login-card .logo { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 16px; background: #eff6ff; display: grid; place-items: center; font-size: 32px; border: 1px solid #bfdbfe; }
+  .login-card h2 { margin: 0 0 4px; color: var(--navy); font-size: 22px; }
+  .login-card p { color: var(--muted); font-size: 13px; margin: 0 0 22px; }
+  .login-card .field { text-align: left; margin-bottom: 15px; }
+  .pass-wrap { position: relative; }
+  .pass-wrap input { padding-right: 44px; }
+  .toggle-pass { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: transparent; color: var(--muted); padding: 6px 8px; font-size: 14px; }
+  .login-error { color: var(--red); font-size: 12px; font-weight: 600; margin-bottom: 10px; min-height: 16px; }
 
   /* Topbar & Navigation */
   .topbar { background: var(--navy); color: var(--white); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,0.15); }
   .topbar h1 { font-size: 16px; margin: 0; }
   .topbar small { font-size: 11px; color: #cbd5e1; display: block; }
   .top-actions { display: flex; align-items: center; gap: 8px; }
-  .pill { background: rgba(255,255,255,0.15); color: #fff; font-size: 12px; padding: 6px 10px; border-radius: 20px; }
+  .pill { background: rgba(255,255,255,0.15); color: #fff; font-size: 12px; padding: 6px 12px; border-radius: 20px; }
 
   .tabs { display: flex; overflow-x: auto; background: var(--white); border-bottom: 1px solid var(--line); padding: 6px 10px; gap: 6px; position: sticky; top: 58px; z-index: 9; }
   .tabs::-webkit-scrollbar { display: none; }
@@ -60,16 +64,15 @@
   /* Forms */
   .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
   @media(min-width: 600px) { .form-grid { grid-template-columns: 1fr 1fr; } .full { grid-column: 1 / -1; } }
-  .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
-  .field input, .field select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-size: 14px; outline: none; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+  .field input, .field select { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; font-size: 14px; outline: none; }
   .field input:focus, .field select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #e0f2fe; }
   .field input[readonly] { background: #f8fafc; color: #475569; }
 
-  .btn-primary { background: var(--blue); color: #fff; width: 100%; }
-  .btn-green { background: var(--green); color: #fff; width: 100%; }
-  .btn-gray { background: #475569; color: #fff; width: 100%; }
+  .btn-primary { background: var(--blue); color: #fff; width: 100%; padding: 12px; }
+  .btn-green { background: var(--green); color: #fff; width: 100%; padding: 12px; }
+  .btn-gray { background: #475569; color: #fff; width: 100%; padding: 12px; }
   .btn-light { background: #e2e8f0; color: #1e293b; }
-  .btn-danger { background: #fee2e2; color: var(--red); }
 
   .gps-status { font-size: 12px; font-weight: 600; margin-top: 6px; display: block; color: var(--navy); }
   .search-results { max-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; margin-top: 8px; }
@@ -90,18 +93,18 @@
 </head>
 <body>
 
-<!-- LOGIN SCREEN -->
+<!-- REDESIGNED LOGIN SCREEN -->
 <div id="loginScreen" class="login-wrap">
-  <div class="login-card">
+  <form class="login-card" onsubmit="doLogin(event)">
     <div class="logo">⚡</div>
     <h2>GESCOM D1</h2>
-    <p>Smart GPS & Field Dashboard</p>
+    <p>Smart GPS &amp; Field Dashboard</p>
     <div class="field">
-      <label>ಸಿಬ್ಬಂದಿ ID (Staff ID)</label>
-      <input id="loginId" placeholder="ಉದಾ: ADMIN01 / LM01">
+      <label for="loginName">ಬಳಕೆದಾರರ ಹೆಸರು (User Name)</label>
+      <input id="loginName" type="text" placeholder="ನಿಮ್ಮ ಹೆಸರು ನಮೂದಿಸಿ" autocomplete="username" required>
     </div>
     <div class="field">
-      <label>ಪಾತ್ರೆ (Role)</label>
+      <label for="loginRole">ಪಾತ್ರೆ (Role)</label>
       <select id="loginRole">
         <option value="Admin">Admin</option>
         <option value="ಮೇಲ್ವಿಚಾರಕ">ಮೇಲ್ವಿಚಾರಕ</option>
@@ -110,8 +113,16 @@
         <option value="ಮೀಟರ್ ರೀಡರ್">ಮೀಟರ್ ರೀಡರ್</option>
       </select>
     </div>
-    <button class="btn-primary" onclick="doLogin()">ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆಯಿರಿ</button>
-  </div>
+    <div class="field">
+      <label for="loginPass">ಪಾಸ್‌ವರ್ಡ್ (Password)</label>
+      <div class="pass-wrap">
+        <input id="loginPass" type="password" placeholder="ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ" autocomplete="current-password" required>
+        <button type="button" class="toggle-pass" onclick="togglePass()" aria-label="Show password">👁</button>
+      </div>
+    </div>
+    <div id="loginError" class="login-error"></div>
+    <button type="submit" class="btn-primary">ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆಯಿರಿ</button>
+  </form>
 </div>
 
 <!-- MAIN APP -->
@@ -160,7 +171,7 @@
         <h3>ಇತ್ತೀಚಿನ ಚಟುವಟಿಕೆಗಳು</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>ಸಮಯ</th><th>RR No</th><th>ಕೆಲಸ</th><th>ಸಿಬ್ಬಂದಿ</th></tr></thead>
+            <thead><tr><th>ಸಮಯ</th><th>RR No</th><th>ಕೆಲಸ</th><th>ಬಳಕೆದಾರರು</th></tr></thead>
             <tbody id="recentTable"></tbody>
           </table>
         </div>
@@ -329,28 +340,48 @@ let user = read('user', null);
 
 let watchId = null, gpsTimer = null, bestAcc = null;
 
+function togglePass() {
+  const inp = $('loginPass');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
 // Login Management
 function initAuth() {
   if (user) {
     $('loginScreen').classList.add('hidden');
     $('appScreen').classList.remove('hidden');
-    $('userLabel').textContent = `${user.id} • ${user.role}`;
+    $('userLabel').textContent = `${user.name} • ${user.role}`;
     refreshAll();
   } else {
     $('loginScreen').classList.remove('hidden');
     $('appScreen').classList.add('hidden');
   }
 }
-function doLogin() {
-  const id = $('loginId').value.trim() || 'STAFF01';
+
+function doLogin(e) {
+  if (e) e.preventDefault();
+  const name = $('loginName').value.trim();
+  const pass = $('loginPass').value;
+  const err = $('loginError');
+  if (!name) {
+    err.textContent = 'ದಯವಿಟ್ಟು ಬಳಕೆದಾರರ ಹೆಸರು ನಮೂದಿಸಿ.';
+    return;
+  }
+  if (pass !== 'Gescom@321') {
+    err.textContent = '❌ ತಪ್ಪಾದ ಪಾಸ್‌ವರ್ಡ್! ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+    return;
+  }
+  err.textContent = '';
   const role = $('loginRole').value;
-  user = { id, role };
+  user = { name, role };
   write('user', user);
   initAuth();
 }
+
 function doLogout() {
   user = null;
   localStorage.removeItem('d1_user');
+  $('loginPass').value = '';
   initAuth();
 }
 
@@ -363,7 +394,7 @@ function showPage(id) {
 }
 
 function logAct(rr, type) {
-  activity.unshift({ time: new Date().toLocaleString('en-IN'), rr, type, user: user ? user.id : 'STAFF' });
+  activity.unshift({ time: new Date().toLocaleString('en-IN'), rr, type, user: user ? user.name : 'STAFF' });
   activity = activity.slice(0, 50);
   write('activity', activity);
 }
@@ -376,9 +407,8 @@ function parseCSV(t) {
     if (q) { if (c === '"') { if (t[i+1] === '"') { v += '"'; i++; } else q = false; } else v += c; }
     else if (c === '"') q = true;
     else if (c === ',') { row.push(v); v = ''; }
-    else if (c === '
-') { row.push(v); rows.push(row); row = []; v = ''; }
-    else if (c !== '') v += c;
+    else if (c === '\n') { row.push(v); rows.push(row); row = []; v = ''; }
+    else if (c !== '\r') v += c;
   }
   if (v || row.length) { row.push(v); rows.push(row); }
   return rows;
@@ -387,7 +417,7 @@ function parseCSV(t) {
 async function importCSV() {
   const f = $('csvFile').files[0];
   if (!f) { alert('ಮೊದಲು CSV ಫೈಲ್ ಆಯ್ಕೆ ಮಾಡಿ'); return; }
-  const rows = parseCSV((await f.text()).replace(/^﻿/, ''));
+  const rows = parseCSV((await f.text()).replace(/^\uFEFF/, ''));
   const h = (rows.shift() || []).map(x => x.toLowerCase().replace(/[^a-z]/g, ''));
   const idx = (...names) => h.findIndex(x => names.includes(x));
   const r = idx('rrno', 'rr', 'rrnumber'), a = idx('accountid', 'accid', 'acid'), n = idx('name', 'consumername');
@@ -484,7 +514,7 @@ $('gpsForm').onsubmit = e => {
     feeder: $('g_feeder').value.trim(),
     remarks: $('g_remarks').value.trim(),
     gps: $('g_gps').value.trim(), acc: bestAcc,
-    time: new Date().toLocaleString('en-IN'), user: user?.id || ''
+    time: new Date().toLocaleString('en-IN'), user: user?.name || ''
   };
   if (write('gps', gps)) {
     logAct(rr, 'GPS Tagging');
@@ -500,7 +530,7 @@ $('paidForm').onsubmit = e => {
   const item = {
     rr: $('p_rr').value.trim(), aid: $('p_aid').value.trim(), name: $('p_name').value.trim(),
     amt: Number($('p_amt').value), rec: $('p_rec').value.trim(), date: $('p_date').value,
-    note: $('p_note').value.trim(), user: user?.id || ''
+    note: $('p_note').value.trim(), user: user?.name || ''
   };
   paid.push(item);
   if (write('paid', paid)) {
@@ -519,7 +549,7 @@ $('discForm').onsubmit = e => {
     mob: $('d_mob').value.trim(),
     meterSl: $('d_meter_sl').value.trim(),
     date: $('d_date').value, status: $('d_status').value, note: $('d_note').value.trim(),
-    user: user?.id || ''
+    user: user?.name || ''
   };
   disc.push(item);
   if (write('disc', disc)) {
