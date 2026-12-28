@@ -73,6 +73,7 @@
   .btn-green { background: var(--green); color: #fff; width: 100%; padding: 12px; }
   .btn-gray { background: #475569; color: #fff; width: 100%; padding: 12px; }
   .btn-light { background: #e2e8f0; color: #1e293b; }
+  .btn-danger { background: #fee2e2; color: #dc2626; }
 
   .gps-status { font-size: 12px; font-weight: 600; margin-top: 6px; display: block; color: var(--navy); }
   .search-results { max-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; margin-top: 8px; }
@@ -203,7 +204,7 @@
               <option value="Non-DLMS">Non-DLMS</option>
             </select>
           </div>
-          <div class="field"><label>ಪರಿವರ್ತಕದ ಹೆಸರು (DTC)</label><input id="g_dtc"></div>
+          <div class="field"><label>ಪರಿವರ್ತಕದ ಹೆಸರು (DTC) <small style="color:#16845b;font-weight:400">(ಆಟೋ-ಸೇವ್ ಆಗಿರುತ್ತದೆ)</small></label><input id="g_dtc"></div>
           <div class="field"><label>DTLMS ಕೋಡ್</label><input id="g_dtlms"></div>
           <div class="field"><label>ಫೀಡರ್ ಹೆಸರು (Feeder)</label><input id="g_feeder"></div>
           <div class="field"><label>Remarks / ಟಿಪ್ಪಣಿ</label><input id="g_remarks" placeholder="ಯಾವುದೇ ಟಿಪ್ಪಣಿ ಇದ್ದರೆ ನಮೂದಿಸಿ"></div>
@@ -221,7 +222,7 @@
         <h3>ಇತ್ತೀಚಿನ GPS ದಾಖಲೆಗಳು</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>RR No</th><th>ಹೆಸರು</th><th>Mobile</th><th>DLMS</th><th>Pole</th><th>GPS</th><th>Remarks</th></tr></thead>
+            <thead><tr><th>RR No</th><th>ಹೆಸರು</th><th>Mobile</th><th>DLMS</th><th>Pole</th><th>GPS</th><th>Remarks</th><th>ಆಯ್ಕೆ</th></tr></thead>
             <tbody id="gpsTable"></tbody>
           </table>
         </div>
@@ -275,7 +276,7 @@
         <h3>ಪಾವತಿ ದಾಖಲೆಗಳು</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>ದಿನಾಂಕ</th><th>RR No</th><th>ಹೆಸರು</th><th>ಮೊತ್ತ</th><th>ರಸೀದಿ</th></tr></thead>
+            <thead><tr><th>ದಿನಾಂಕ</th><th>RR No</th><th>ಹೆಸರು</th><th>ಮೊತ್ತ</th><th>ರಸೀದಿ</th><th>ಆಯ್ಕೆ</th></tr></thead>
             <tbody id="paidTable"></tbody>
           </table>
         </div>
@@ -319,7 +320,7 @@
         <h3>Disconnection ದಾಖಲೆಗಳು</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>ದಿನಾಂಕ</th><th>RR No</th><th>ಹೆಸರು</th><th>Mobile</th><th>Meter SL</th><th>FR</th><th>Arrears</th><th>ಸ್ಥಿತಿ</th><th>Remarks</th></tr></thead>
+            <thead><tr><th>ದಿನಾಂಕ</th><th>RR No</th><th>ಹೆಸರು</th><th>Mobile</th><th>Meter SL</th><th>FR</th><th>Arrears</th><th>ಸ್ಥಿತಿ</th><th>Remarks</th><th>ಆಯ್ಕೆ</th></tr></thead>
             <tbody id="discTable"></tbody>
           </table>
         </div>
@@ -357,7 +358,17 @@ let disc = read('disc', []);
 let activity = read('activity', []);
 let user = read('user', null);
 
+let lastGpsMeta = read('last_gps_meta', { dtc: '', dtlms: '', feeder: '', dlmsType: 'DLMS' });
+let editPaidIdx = null;
+let editDiscIdx = null;
 let watchId = null, gpsTimer = null, bestAcc = null;
+
+function applyLastGpsMeta() {
+  if ($('g_dtc') && !$('g_dtc').value) $('g_dtc').value = lastGpsMeta.dtc || '';
+  if ($('g_dtlms') && !$('g_dtlms').value) $('g_dtlms').value = lastGpsMeta.dtlms || '';
+  if ($('g_feeder') && !$('g_feeder').value) $('g_feeder').value = lastGpsMeta.feeder || '';
+  if ($('g_dlms_type') && lastGpsMeta.dlmsType) $('g_dlms_type').value = lastGpsMeta.dlmsType;
+}
 
 function togglePass() {
   const inp = $('loginPass');
@@ -394,7 +405,8 @@ function doLogin(e) {
   const role = $('loginRole').value;
   user = { name, role };
   write('user', user);
-  initAuth();
+  applyLastGpsMeta();
+initAuth();
 }
 
 function doLogout() {
@@ -584,10 +596,10 @@ function pickCustomer(rr, aid, name, mob) {
   $('g_name').value = name || c?.name || '';
   $('g_mob').value = old?.mob || mob || c?.mob || '';
   $('g_pole').value = old?.pole || '';
-  $('g_dlms_type').value = old?.dlmsType || 'DLMS';
-  $('g_dtc').value = old?.dtc || '';
-  $('g_dtlms').value = old?.dtlms || '';
-  $('g_feeder').value = old?.feeder || '';
+  $('g_dlms_type').value = old?.dlmsType || lastGpsMeta.dlmsType || 'DLMS';
+  $('g_dtc').value = old?.dtc || lastGpsMeta.dtc || '';
+  $('g_dtlms').value = old?.dtlms || lastGpsMeta.dtlms || '';
+  $('g_feeder').value = old?.feeder || lastGpsMeta.feeder || '';
   $('g_remarks').value = old?.remarks || '';
   $('g_gps').value = old?.gps || '';
   bestAcc = old?.acc ?? null;
@@ -662,11 +674,22 @@ $('gpsForm').onsubmit = e => {
     gps: $('g_gps').value.trim(), acc: bestAcc,
     time: new Date().toLocaleString('en-IN'), user: user?.name || ''
   };
+  lastGpsMeta = {
+    dtc: $('g_dtc').value.trim(),
+    dtlms: $('g_dtlms').value.trim(),
+    feeder: $('g_feeder').value.trim(),
+    dlmsType: $('g_dlms_type').value
+  };
+  write('last_gps_meta', lastGpsMeta);
   if (write('gps', gps)) {
     logAct(rr, 'GPS Tagging');
     e.target.reset();
+    $('g_dtc').value = lastGpsMeta.dtc;
+    $('g_dtlms').value = lastGpsMeta.dtlms;
+    $('g_feeder').value = lastGpsMeta.feeder;
+    $('g_dlms_type').value = lastGpsMeta.dlmsType;
     bestAcc = null;
-    $('gpsStatus').textContent = '✅ ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ!';
+    $('gpsStatus').textContent = '✅ ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ! (DTC / DTLMS / Feeder ಹಾಗೆಯೇ ಉಳಿಸಲಾಗಿದೆ)';
     refreshAll();
   }
 };
@@ -678,7 +701,12 @@ $('paidForm').onsubmit = e => {
     amt: Number($('p_amt').value), rec: $('p_rec').value.trim(), date: $('p_date').value,
     note: $('p_note').value.trim(), user: user?.name || ''
   };
-  paid.push(item);
+  if (editPaidIdx !== null && paid[editPaidIdx]) {
+    paid[editPaidIdx] = item;
+    editPaidIdx = null;
+  } else {
+    paid.push(item);
+  }
   if (write('paid', paid)) {
     logAct(item.rr, 'Paid Entry');
     e.target.reset();
@@ -700,7 +728,12 @@ $('discForm').onsubmit = e => {
     date: $('d_date').value, status: $('d_status').value, note: $('d_note').value.trim(),
     user: user?.name || ''
   };
-  disc.push(item);
+  if (editDiscIdx !== null && disc[editDiscIdx]) {
+    disc[editDiscIdx] = item;
+    editDiscIdx = null;
+  } else {
+    disc.push(item);
+  }
   if (write('disc', disc)) {
     logAct(item.rr, 'Disconnection');
     e.target.reset();
@@ -748,19 +781,79 @@ function refreshAll() {
     `<tr><td>${esc(a.time)}</td><td><b>${esc(a.rr)}</b></td><td>${esc(a.type)}</td><td>${esc(a.user)}</td></tr>`
   ).join('') || '<tr><td colspan="4" class="muted">ಇನ್ನೂ ಯಾವುದೇ ಚಟುವಟಿಕೆಗಳಿಲ್ಲ</td></tr>';
 
-  $('gpsTable').innerHTML = gpsArr.slice(0, 15).map(g =>
-    `<tr><td><b>${esc(g.rr)}</b></td><td>${esc(g.name)}</td><td>${esc(g.mob || '-')}</td><td>${esc(g.dlmsType || '-')}</td><td>${esc(g.pole)}</td><td>${esc(g.gps)}</td><td>${esc(g.remarks || '-')}</td></tr>`
-  ).join('') || '<tr><td colspan="7" class="muted">ಇನ್ನೂ ಯಾವುದೇ GPS ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
+  $('gpsTable').innerHTML = gpsArr.slice(0, 20).map(g => {
+    const rrEsc = esc(g.rr).replace(/'/g, "\\'");
+    return `<tr><td><b>${esc(g.rr)}</b></td><td>${esc(g.name)}</td><td>${esc(g.mob || '-')}</td><td>${esc(g.dlmsType || '-')}</td><td>${esc(g.pole)}</td><td>${esc(g.gps)}</td><td>${esc(g.remarks || '-')}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="editGps('${rrEsc}')">✏️</button> <button class="btn-danger" style="padding:4px 6px;font-size:11px" onclick="deleteGps('${rrEsc}')">🗑</button></td></tr>`;
+  }).join('') || '<tr><td colspan="8" class="muted">ಇನ್ನೂ ಯಾವುದೇ GPS ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
 
-  $('paidTable').innerHTML = paid.slice().reverse().slice(0, 15).map(p =>
-    `<tr><td>${esc(p.date)}</td><td><b>${esc(p.rr)}</b></td><td>${esc(p.name)}</td><td>₹${p.amt}</td><td>${esc(p.rec)}</td></tr>`
-  ).join('') || '<tr><td colspan="5" class="muted">ಇನ್ನೂ ಯಾವುದೇ ಪಾವತಿ ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
+  $('paidTable').innerHTML = paid.map((p, i) => ({ p, i })).reverse().slice(0, 20).map(({ p, i }) =>
+    `<tr><td>${esc(p.date)}</td><td><b>${esc(p.rr)}</b></td><td>${esc(p.name)}</td><td>₹${p.amt}</td><td>${esc(p.rec)}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="editPaid(${i})">✏️</button> <button class="btn-danger" style="padding:4px 6px;font-size:11px" onclick="deletePaid(${i})">🗑</button></td></tr>`
+  ).join('') || '<tr><td colspan="6" class="muted">ಇನ್ನೂ ಯಾವುದೇ ಪಾವತಿ ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
 
-  $('discTable').innerHTML = disc.slice().reverse().slice(0, 15).map(d =>
-    `<tr><td>${esc(d.date)}</td><td><b>${esc(d.rr)}</b></td><td>${esc(d.name)}</td><td>${esc(d.mob || '-')}</td><td>${esc(d.meterSl || '-')}</td><td>${esc(d.fr || '-')}</td><td>${d.arrears ? '₹' + esc(d.arrears) : '-'}</td><td>${esc(d.status)}</td><td>${esc(d.note || '-')}</td></tr>`
-  ).join('') || '<tr><td colspan="9" class="muted">ಇನ್ನೂ ಯಾವುದೇ Disconnection ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
+  $('discTable').innerHTML = disc.map((d, i) => ({ d, i })).reverse().slice(0, 20).map(({ d, i }) =>
+    `<tr><td>${esc(d.date)}</td><td><b>${esc(d.rr)}</b></td><td>${esc(d.name)}</td><td>${esc(d.mob || '-')}</td><td>${esc(d.meterSl || '-')}</td><td>${esc(d.fr || '-')}</td><td>${d.arrears ? '₹' + esc(d.arrears) : '-'}</td><td>${esc(d.status)}</td><td>${esc(d.note || '-')}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="editDisc(${i})">✏️</button> <button class="btn-danger" style="padding:4px 6px;font-size:11px" onclick="deleteDisc(${i})">🗑</button></td></tr>`
+  ).join('') || '<tr><td colspan="10" class="muted">ಇನ್ನೂ ಯಾವುದೇ Disconnection ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
 
   renderCustomers();
+}
+
+
+// Edit & Delete Functions
+function editGps(rr) {
+  const g = gps[rr];
+  if (!g) return;
+  pickCustomer(g.rr, g.aid, g.name, g.mob);
+  $('gpsForm').scrollIntoView({ behavior: 'smooth' });
+}
+function deleteGps(rr) {
+  if (!confirm(rr + ' GPS ದಾಖಲೆಯನ್ನು ಅಳಿಸಬೇಕೇ?')) return;
+  delete gps[rr];
+  if (write('gps', gps)) refreshAll();
+}
+function editPaid(idx) {
+  const p = paid[idx];
+  if (!p) return;
+  editPaidIdx = idx;
+  $('p_rr').value = p.rr || '';
+  $('p_aid').value = p.aid || '';
+  $('p_name').value = p.name || '';
+  $('p_amt').value = p.amt ?? '';
+  $('p_rec').value = p.rec || '';
+  $('p_date').value = p.date || '';
+  $('p_note').value = p.note || '';
+  showPage('paid');
+  $('paidForm').scrollIntoView({ behavior: 'smooth' });
+}
+function deletePaid(idx) {
+  const p = paid[idx];
+  if (!p || !confirm((p.rr || '') + ' Paid Entry ಅಳಿಸಬೇಕೇ?')) return;
+  paid.splice(idx, 1);
+  if (editPaidIdx === idx) editPaidIdx = null;
+  if (write('paid', paid)) refreshAll();
+}
+function editDisc(idx) {
+  const d = disc[idx];
+  if (!d) return;
+  editDiscIdx = idx;
+  $('d_rr').value = d.rr || '';
+  $('d_aid').value = d.aid || '';
+  $('d_name').value = d.name || '';
+  $('d_mob').value = d.mob || '';
+  $('d_meter_sl').value = d.meterSl || '';
+  $('d_fr').value = d.fr || '';
+  $('d_arrears').value = d.arrears || '';
+  $('d_date').value = d.date || '';
+  $('d_status').value = d.status || 'ಪೂರ್ಣಗೊಂಡಿದೆ';
+  $('d_note').value = d.note || '';
+  showPage('disc');
+  $('discForm').scrollIntoView({ behavior: 'smooth' });
+}
+function deleteDisc(idx) {
+  const d = disc[idx];
+  if (!d || !confirm((d.rr || '') + ' Disconnection Entry ಅಳಿಸಬೇಕೇ?')) return;
+  disc.splice(idx, 1);
+  if (editDiscIdx === idx) editDiscIdx = null;
+  if (write('disc', disc)) refreshAll();
 }
 
 // Exports
