@@ -51,7 +51,7 @@
 
   /* Stats & Quick Actions */
   .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-  @media(min-width: 600px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+  @media(min-width: 600px) { .stats { grid-template-columns: repeat(5, 1fr); } }
   .stat { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 14px; text-align: center; }
   .stat .num { font-size: 24px; font-weight: 800; color: var(--navy); margin: 4px 0; }
   .stat .lbl { font-size: 12px; color: var(--muted); }
@@ -71,6 +71,7 @@
 
   .btn-primary { background: var(--blue); color: #fff; width: 100%; padding: 12px; }
   .btn-green { background: var(--green); color: #fff; width: 100%; padding: 12px; }
+  .btn-orange { background: var(--orange); color: #fff; width: 100%; padding: 12px; }
   .btn-gray { background: #475569; color: #fff; width: 100%; padding: 12px; }
   .btn-light { background: #e2e8f0; color: #1e293b; }
   .btn-danger { background: #fee2e2; color: #dc2626; }
@@ -145,6 +146,7 @@
     <button data-p="customers" onclick="showPage('customers')">👥 ಗ್ರಾಹಕರು</button>
     <button data-p="paid" onclick="showPage('paid')">₹ Paid Entry</button>
     <button data-p="disc" onclick="showPage('disc')">⚡ Disconnection</button>
+    <button data-p="comp" onclick="showPage('comp')">🛠 Complaints</button>
     <button data-p="reports" onclick="showPage('reports')">▤ Reports / Export</button>
   </nav>
 
@@ -156,6 +158,7 @@
         <div class="stat"><div class="lbl">GPS ಟ್ಯಾಗಿಂಗ್</div><div class="num" id="s_gps" style="color:var(--blue)">0</div></div>
         <div class="stat"><div class="lbl">Paid Entries</div><div class="num" id="s_paid" style="color:var(--green)">0</div></div>
         <div class="stat"><div class="lbl">Disconnections</div><div class="num" id="s_disc" style="color:var(--red)">0</div></div>
+        <div class="stat"><div class="lbl">Complaints</div><div class="num" id="s_comp" style="color:var(--orange)">0</div></div>
       </div>
 
       <div class="card">
@@ -164,6 +167,7 @@
           <button onclick="showPage('gps')">📍<br>GPS Tagging</button>
           <button onclick="showPage('paid')">₹<br>Paid Entry</button>
           <button onclick="showPage('disc')">⚡<br>Disconnection</button>
+          <button onclick="showPage('comp')">🛠<br>Complaints Attend</button>
           <button onclick="showPage('customers')">👥<br>ಗ್ರಾಹಕರ ಪಟ್ಟಿ</button>
           <button onclick="showPage('reports')">📥<br>CSV Export</button>
         </div>
@@ -214,7 +218,7 @@
             <button type="button" class="btn-gray" style="margin-top:8px" onclick="getAccurateGPS()">📍 ನಿಖರ GPS ಪಡೆಯಿರಿ</button>
             <span id="gpsStatus" class="gps-status"></span>
           </div>
-          <div class="field full"><button type="submit" class="btn-primary">💾 GPS ವಿವರ ಉಳಿಸಿ</button></div>
+          <div class="field full"><button type="submit" class="btn-primary">💾 GPS ವಿವರ Save</button></div>
         </form>
       </div>
 
@@ -269,7 +273,7 @@
           <div class="field"><label>ರಸೀದಿ / Receipt No</label><input id="p_rec"></div>
           <div class="field"><label>ದಿನಾಂಕ *</label><input id="p_date" type="date" required></div>
           <div class="field full"><label>ಟಿಪ್ಪಣಿ</label><input id="p_note"></div>
-          <div class="field full"><button type="submit" class="btn-green">💾 Paid Entry ಉಳಿಸಿ</button></div>
+          <div class="field full"><button type="submit" class="btn-green">💾 Paid Entry Save</button></div>
         </form>
       </div>
       <div class="card">
@@ -286,7 +290,7 @@
     <!-- 5. DISCONNECTION -->
     <section id="disc" class="page">
       <div class="card">
-        <h3>🔍 ಗ್ರಾಹಕರನ್ನು ಹುಡುಕಿ (Auto-fill)</h3>
+        <h3>🔍Search ಗ್ರಾಹಕರನ್ನು ಹುಡುಕಿ (Auto-fill)</h3>
         <div class="field">
           <input id="discSearch" placeholder="RR NO / ACC ID / NAME / MOBILE ಟೈಪ್ ಮಾಡಿ..." oninput="searchCustomers('discSearch','discSearchRes','disc')">
         </div>
@@ -306,10 +310,10 @@
           <div class="field"><label>ದಿನಾಂಕ *</label><input id="d_date" type="date" required></div>
           <div class="field"><label>ಸ್ಥಿತಿ</label>
             <select id="d_status">
-              <option>ಪೂರ್ಣಗೊಂಡಿದೆ</option>
+              <option>Diss_connected</option>
               <option>ಪ್ರಯತ್ನಿಸಲಾಗಿದೆ</option>
-              <option>ಬಾಕಿ ಇದೆ</option>
-              <option>ಸಂಪರ್ಕ ಮರುಸ್ಥಾಪನೆ</option>
+              <option>Paid</option>
+              <option>Under_Diss</option>
             </select>
           </div>
           <div class="field full"><label>Remarks / ಟಿಪ್ಪಣಿ</label><input id="d_note" placeholder="ಕಾರಣ / ಟಿಪ್ಪಣಿ ನಮೂದಿಸಿ"></div>
@@ -327,15 +331,84 @@
       </div>
     </section>
 
-    <!-- 6. REPORTS & EXPORT -->
+    <!-- 6. COMPLAINTS ATTEND -->
+    <section id="comp" class="page">
+      <div class="card">
+        <h3>🔍 ಗ್ರಾಹಕರನ್ನು ಹುಡುಕಿ (Auto-fill)</h3>
+        <div class="field">
+          <input id="compSearch" placeholder="RR NO / ACC ID / NAME / MOBILE ಟೈಪ್ ಮಾಡಿ..." oninput="searchCustomers('compSearch','compSearchRes','comp')">
+        </div>
+        <div id="compSearchRes" class="search-results hidden"></div>
+      </div>
+      <div class="card">
+        <h3>🛠 Complaints Attend Entry</h3>
+        <form id="compForm" class="form-grid">
+          <div class="field"><label>Complaint / Docket No</label><input id="c_docket" placeholder="ಉದಾ: CMP12345"></div>
+          <div class="field"><label>Complaint Type / ದೂರಿನ ವಿಧ *</label>
+            <select id="c_type" required>
+              <option value="">-- ಆಯ್ಕೆ ಮಾಡಿ (Select Type) --</option>
+              <option value="Reconnection">Reconnection (ರೀಕನೆಕ್ಷನ್)</option>
+              <option value="Fuse Off Call">Fuse Off Call (ಫ್ಯೂಸ್ ಆಫ್ ಕಾಲ್)</option>
+              <option value="Service Wire Change">Service Wire Change (ಸರ್ವಿಸ್ ವೈರ್ ಚೇಂಜ್)</option>
+              <option value="Spark on Pole or DTC">Spark on Pole or DTC (ಪೋಲ್ / ಡಿಟಿಸಿ ಮೇಲೆ ಸ್ಪಾರ್ಕ್)</option>
+              <option value="No Power">No Power (ಪವರ್ ಇಲ್ಲ)</option>
+              <option value="Voltage Fluctuation">Voltage Fluctuation (ವೋಲ್ಟೇಜ್ ಸಮಸ್ಯೆ)</option>
+              <option value="Line / Cable Fault">Line / Cable Fault (ವೈರ್ / ಕೇಬಲ್ ಕಟ್)</option>
+              <option value="Transformer / DTR Issue">Transformer / DTR Issue (ಟ್ರಾನ್ಸ್‌ಫಾರ್ಮರ್ ಸಮಸ್ಯೆ)</option>
+              <option value="Meter Burnt / Faulty">Meter Burnt / Faulty (ಮೀಟರ್ ಸುಟ್ಟಿದೆ / ಕೆಟ್ಟಿದೆ)</option>
+              <option value="Others">Others (ಇತರೆ)</option>
+            </select>
+          </div>
+          <div class="field"><label>RR No</label><input id="c_rr" placeholder="RR No (ಇದ್ದರೆ ನಮೂದಿಸಿ)"></div>
+          <div class="field"><label>Account ID</label><input id="c_aid"></div>
+          <div class="field full hidden" id="c_info_box" style="background:#f8fafc;padding:8px 10px;border-radius:8px;border:1px solid #e2e8f0;font-size:12px;color:#334155"></div>
+          <div class="field"><label>ಗ್ರಾಹಕರ ಹೆಸರು</label><input id="c_name"></div>
+          <div class="field"><label>ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (Mobile No)</label><input id="c_mob" type="tel" maxlength="10" placeholder="10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ"></div>
+          <div class="field"><label>Feeder / DTC / Area</label><input id="c_area" placeholder="ಫೀಡರ್ ಅಥವಾ ಏರಿಯಾ ಹೆಸರು"></div>
+          <div class="field"><label>ದಿನಾಂಕ *</label><input id="c_date" type="date" required></div>
+          <div class="field"><label>ಸ್ಥಿತಿ / Reply (Status)</label>
+            <select id="c_status">
+              <option value="Attended / ಸರಿಪಡಿಸಲಾಗಿದೆ">Attended (ಸರಿಪಡಿಸಲಾಗಿದೆ)</option>
+              <option value="Arrears Pending / ಅರಿಯರ್ಸ್ ಬಾಕಿ ಇದೆ">Arrears Pending (ಅರಿಯರ್ಸ್ ಬಾಕಿ ಇದೆ)</option>
+              <option value="Not Receiving Call / ಫೋನ್ ರಿಸೀವ್ ಮಾಡುತ್ತಿಲ್ಲ">Not Receiving Call (ಫೋನ್ ರಿಸೀವ್ ಮಾಡುತ್ತಿಲ್ಲ)</option>
+              <option value="Not Reachable / ನಾಟ್ ರೀಚಬಲ್">Not Reachable (ನಾಟ್ ರೀಚಬಲ್ ಇದೆ)</option>
+              <option value="In Progress / ಪ್ರಗತಿಯಲ್ಲಿದೆ">In Progress (ಪ್ರಗತಿಯಲ್ಲಿದೆ)</option>
+              <option value="Pending / ಬಾಕಿ">Pending (ಬಾಕಿ)</option>
+              <option value="Others / ಬೇರೆಯವರ ವಿಷಯ">Others (ಬೇರೆಯವರ ವಿಷಯ / ಇತರೆ)</option>
+            </select>
+          </div>
+          <div class="field"><label>Attended By (ಸಿಬ್ಬಂದಿ ಹೆಸರು)</label><input id="c_by" placeholder="ಲೈನ್‌ಮ್ಯಾನ್ ಹೆಸರು"></div>
+          <div class="field full">
+            <label>GPS (Latitude, Longitude)</label>
+            <input id="c_gps" readonly placeholder="ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ GPS ಪಡೆಯಿರಿ (ಐಚ್ಛಿಕ)">
+            <button type="button" class="btn-gray" style="margin-top:8px" onclick="getCompGPS()">📍 ಸ್ಥಳದ GPS ಪಡೆಯಿರಿ</button>
+            <span id="compGpsStatus" class="gps-status"></span>
+          </div>
+          <div class="field full"><label>Materials Used / Remarks (ಟಿಪ್ಪಣಿ)</label><input id="c_note" placeholder="ಬಳಸಿದ ಸಾಮಗ್ರಿ ಅಥವಾ ಟಿಪ್ಪಣಿ ನಮೂದಿಸಿ"></div>
+          <div class="field full"><button type="submit" class="btn-orange">💾 Complaint Save</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Complaints ದಾಖಲೆಗಳು</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ದಿನಾಂಕ</th><th>Docket</th><th>Type</th><th>RR No</th><th>ಹೆಸರು</th><th>Mobile</th><th>ಸ್ಥಿತಿ</th><th>Attended By</th><th>Remarks</th><th>ಆಯ್ಕೆ</th></tr></thead>
+            <tbody id="compTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. REPORTS & EXPORT -->
     <section id="reports" class="page">
       <div class="card">
         <h3>📥 Excel (CSV) ಮತ್ತು Backup Export</h3>
         <p class="muted">ಪ್ರತಿಯೊಂದು ವಿಭಾಗದ ವರದಿಯನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ CSV (Excel) ರೂಪದಲ್ಲಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ.</p>
         <div class="quick-grid">
-          <button class="btn-green" style="color:#fff" onclick="exportGPS()">📍 GPS CSV Export</button>
+          <button class="btn-green" style="color:#fff" onclick="exportGPS()">📍 GPS_DATA CSV Export</button>
           <button class="btn-primary" onclick="exportPaid()">₹ Paid CSV Export</button>
           <button class="btn-gray" onclick="exportDisc()">⚡ Disconnection CSV</button>
+          <button class="btn-orange" onclick="exportComp()">🛠 Complaints CSV</button>
         </div>
         <hr style="border:0; border-top:1px solid var(--line); margin:16px 0;">
         <button class="btn-light" style="width:100%" onclick="exportFullBackup()">📦 ಪೂರ್ಣ ಡೇಟಾ Backup (JSON)</button>
@@ -355,12 +428,14 @@ let customers = read('customers', []);
 let gps = read('gps', {});
 let paid = read('paid', []);
 let disc = read('disc', []);
+let comp = read('comp', []);
 let activity = read('activity', []);
 let user = read('user', null);
 
 let lastGpsMeta = read('last_gps_meta', { dtc: '', dtlms: '', feeder: '', dlmsType: 'DLMS' });
 let editPaidIdx = null;
 let editDiscIdx = null;
+let editCompIdx = null;
 let watchId = null, gpsTimer = null, bestAcc = null;
 
 function applyLastGpsMeta() {
@@ -381,6 +456,7 @@ function initAuth() {
     $('loginScreen').classList.add('hidden');
     $('appScreen').classList.remove('hidden');
     $('userLabel').textContent = `${user.name} • ${user.role}`;
+    if ($('c_by') && !$('c_by').value) $('c_by').value = user.name;
     refreshAll();
   } else {
     $('loginScreen').classList.remove('hidden');
@@ -406,7 +482,7 @@ function doLogin(e) {
   user = { name, role };
   write('user', user);
   applyLastGpsMeta();
-initAuth();
+  initAuth();
 }
 
 function doLogout() {
@@ -584,6 +660,22 @@ function pickFor(target, rr) {
     $('discSearchRes').classList.add('hidden');
     $('discSearch').value = '';
     showPage('disc');
+  } else if (target === 'comp') {
+    $('c_rr').value = c.rr;
+    $('c_aid').value = c.aid;
+    $('c_name').value = c.name;
+    if (c.mob) $('c_mob').value = c.mob;
+    if (c.ad1 && !$('c_area').value) $('c_area').value = c.ad1;
+    const info = [
+      c.tr ? 'TR: ' + c.tr : '',
+      c.mr ? 'MR: ' + c.mr : '',
+      c.status ? 'Status: ' + c.status : '',
+      c.ad1 ? 'Addr: ' + c.ad1 : ''
+    ].filter(Boolean).join(' | ');
+    if (info) { $('c_info_box').textContent = info; $('c_info_box').classList.remove('hidden'); }
+    $('compSearchRes').classList.add('hidden');
+    $('compSearch').value = '';
+    showPage('comp');
   }
 }
 
@@ -626,6 +718,10 @@ $('d_rr').onchange = () => {
   const c = findCustByRR($('d_rr').value);
   if (c) pickFor('disc', c.rr);
 };
+$('c_rr').onchange = () => {
+  const c = findCustByRR($('c_rr').value);
+  if (c) pickFor('comp', c.rr);
+};
 
 // Accurate GPS Tracking
 function stopGPS() {
@@ -654,6 +750,17 @@ function getAccurateGPS() {
   }, e => {
     if (e.code === 1) { stopGPS(); $('gpsStatus').textContent = '❌ Location ಅನುಮತಿ Allow ಮಾಡಿ'; }
   }, { enableHighAccuracy: true, maximumAge: 0 });
+}
+
+function getCompGPS() {
+  if (!navigator.geolocation) { $('compGpsStatus').textContent = '❌ GPS ಸೌಲಭ್ಯ ಲಭ್ಯವಿಲ್ಲ'; return; }
+  $('compGpsStatus').textContent = '⏳ GPS ಹುಡುಕುತ್ತಿದೆ...';
+  navigator.geolocation.getCurrentPosition(p => {
+    $('c_gps').value = p.coords.latitude.toFixed(6) + ', ' + p.coords.longitude.toFixed(6);
+    $('compGpsStatus').textContent = `✅ GPS ಸಿಕ್ಕಿದೆ (±${Math.round(p.coords.accuracy)} ಮೀ.)`;
+  }, () => {
+    $('compGpsStatus').textContent = '❌ GPS ಸಿಗಲಿಲ್ಲ. Location On ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+  }, { enableHighAccuracy: true, timeout: 15000 });
 }
 
 // Form Submissions
@@ -744,6 +851,42 @@ $('discForm').onsubmit = e => {
   }
 };
 
+$('compForm').onsubmit = e => {
+  e.preventDefault();
+  const item = {
+    docket: $('c_docket').value.trim(),
+    type: $('c_type').value,
+    rr: $('c_rr').value.trim(),
+    aid: $('c_aid').value.trim(),
+    name: $('c_name').value.trim(),
+    mob: $('c_mob').value.trim(),
+    area: $('c_area').value.trim(),
+    date: $('c_date').value,
+    status: $('c_status').value,
+    attendedBy: $('c_by').value.trim(),
+    gps: $('c_gps').value.trim(),
+    note: $('c_note').value.trim(),
+    user: user?.name || '',
+    time: new Date().toLocaleString('en-IN')
+  };
+  if (editCompIdx !== null && comp[editCompIdx]) {
+    comp[editCompIdx] = item;
+    editCompIdx = null;
+  } else {
+    comp.push(item);
+  }
+  if (write('comp', comp)) {
+    logAct(item.rr || item.docket || '-', 'Complaint: ' + item.type);
+    e.target.reset();
+    $('c_date').value = new Date().toISOString().slice(0, 10);
+    if (user) $('c_by').value = user.name;
+    $('c_info_box').classList.add('hidden');
+    $('compGpsStatus').textContent = '';
+    alert('✅ Complaint ದಾಖಲೆ ಉಳಿಸಲಾಗಿದೆ!');
+    refreshAll();
+  }
+};
+
 // Render UI
 function renderCustomers() {
   const q = ($('custSearch').value || '').toLowerCase();
@@ -765,6 +908,7 @@ function renderCustomers() {
         <button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="pickFor('gps','${rrEsc}')">GPS</button>
         <button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="pickFor('paid','${rrEsc}')">₹</button>
         <button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="pickFor('disc','${rrEsc}')">⚡</button>
+        <button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="pickFor('comp','${rrEsc}')">🛠</button>
       </td>
     </tr>`;
   }).join('') || '<tr><td colspan="9" class="muted">ಯಾವುದೇ ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
@@ -776,6 +920,7 @@ function refreshAll() {
   $('s_gps').textContent = gpsArr.length;
   $('s_paid').textContent = paid.length;
   $('s_disc').textContent = disc.length;
+  if ($('s_comp')) $('s_comp').textContent = comp.length;
 
   $('recentTable').innerHTML = activity.slice(0, 8).map(a =>
     `<tr><td>${esc(a.time)}</td><td><b>${esc(a.rr)}</b></td><td>${esc(a.type)}</td><td>${esc(a.user)}</td></tr>`
@@ -794,9 +939,14 @@ function refreshAll() {
     `<tr><td>${esc(d.date)}</td><td><b>${esc(d.rr)}</b></td><td>${esc(d.name)}</td><td>${esc(d.mob || '-')}</td><td>${esc(d.meterSl || '-')}</td><td>${esc(d.fr || '-')}</td><td>${d.arrears ? '₹' + esc(d.arrears) : '-'}</td><td>${esc(d.status)}</td><td>${esc(d.note || '-')}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="editDisc(${i})">✏️</button> <button class="btn-danger" style="padding:4px 6px;font-size:11px" onclick="deleteDisc(${i})">🗑</button></td></tr>`
   ).join('') || '<tr><td colspan="10" class="muted">ಇನ್ನೂ ಯಾವುದೇ Disconnection ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
 
+  if ($('compTable')) {
+    $('compTable').innerHTML = comp.map((c, i) => ({ c, i })).reverse().slice(0, 25).map(({ c, i }) =>
+      `<tr><td>${esc(c.date)}</td><td>${esc(c.docket || '-')}</td><td><b>${esc(c.type)}</b></td><td>${esc(c.rr || '-')}</td><td>${esc(c.name || '-')}</td><td>${esc(c.mob || '-')}</td><td>${esc(c.status)}</td><td>${esc(c.attendedBy || '-')}</td><td>${esc(c.note || '-')}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="editComp(${i})">✏️</button> <button class="btn-danger" style="padding:4px 6px;font-size:11px" onclick="deleteComp(${i})">🗑</button></td></tr>`
+    ).join('') || '<tr><td colspan="10" class="muted">ಇನ್ನೂ ಯಾವುದೇ Complaint ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
+  }
+
   renderCustomers();
 }
-
 
 // Edit & Delete Functions
 function editGps(rr) {
@@ -843,7 +993,7 @@ function editDisc(idx) {
   $('d_fr').value = d.fr || '';
   $('d_arrears').value = d.arrears || '';
   $('d_date').value = d.date || '';
-  $('d_status').value = d.status || 'ಪೂರ್ಣಗೊಂಡಿದೆ';
+  $('d_status').value = d.status || 'Diss_connected';
   $('d_note').value = d.note || '';
   showPage('disc');
   $('discForm').scrollIntoView({ behavior: 'smooth' });
@@ -854,6 +1004,32 @@ function deleteDisc(idx) {
   disc.splice(idx, 1);
   if (editDiscIdx === idx) editDiscIdx = null;
   if (write('disc', disc)) refreshAll();
+}
+function editComp(idx) {
+  const c = comp[idx];
+  if (!c) return;
+  editCompIdx = idx;
+  $('c_docket').value = c.docket || '';
+  $('c_type').value = c.type || '';
+  $('c_rr').value = c.rr || '';
+  $('c_aid').value = c.aid || '';
+  $('c_name').value = c.name || '';
+  $('c_mob').value = c.mob || '';
+  $('c_area').value = c.area || '';
+  $('c_date').value = c.date || '';
+  $('c_status').value = c.status || 'Attended / ಸರಿಪಡಿಸಲಾಗಿದೆ';
+  $('c_by').value = c.attendedBy || '';
+  $('c_gps').value = c.gps || '';
+  $('c_note').value = c.note || '';
+  showPage('comp');
+  $('compForm').scrollIntoView({ behavior: 'smooth' });
+}
+function deleteComp(idx) {
+  const c = comp[idx];
+  if (!c || !confirm((c.docket || c.rr || '') + ' Complaint ದಾಖಲೆಯನ್ನು ಅಳಿಸಬೇಕೇ?')) return;
+  comp.splice(idx, 1);
+  if (editCompIdx === idx) editCompIdx = null;
+  if (write('comp', comp)) refreshAll();
 }
 
 // Exports
@@ -879,14 +1055,20 @@ function exportDisc() {
   const rows = disc.map(t => [t.date,t.rr,t.aid,t.name,t.mob,t.meterSl,t.fr,t.arrears,t.status,t.note,t.user].map(csvEsc).join(','));
   downloadFile('D1_Disconnection_' + new Date().toISOString().slice(0,10) + '.csv', [head, ...rows].join('\n'));
 }
+function exportComp() {
+  const head = 'Date,Docket_No,Complaint_Type,RR_No,Account_ID,Name,Mobile_No,Area_Feeder,Status,Attended_By,GPS,Remarks,Time,Staff';
+  const rows = comp.map(t => [t.date,t.docket,t.type,t.rr,t.aid,t.name,t.mob,t.area,t.status,t.attendedBy,t.gps,t.note,t.time,t.user].map(csvEsc).join(','));
+  downloadFile('D1_Complaints_' + new Date().toISOString().slice(0,10) + '.csv', [head, ...rows].join('\n'));
+}
 function exportFullBackup() {
-  const data = { customers, gps, paid, disc, activity, exportedAt: new Date().toISOString() };
+  const data = { customers, gps, paid, disc, comp, activity, exportedAt: new Date().toISOString() };
   downloadFile('GESCOM_D1_Backup_' + new Date().toISOString().slice(0,10) + '.json', JSON.stringify(data, null, 2), 'application/json');
 }
 
 // Init
 $('p_date').value = new Date().toISOString().slice(0, 10);
 $('d_date').value = new Date().toISOString().slice(0, 10);
+$('c_date').value = new Date().toISOString().slice(0, 10);
 initAuth();
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
