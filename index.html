@@ -13,6 +13,8 @@
     --blue-dark: #1d4ed8;
     --green: #059669;
     --green-dark: #047857;
+    --wa: #16a34a;
+    --wa-dark: #15803d;
     --orange: #d97706;
     --orange-dark: #b45309;
     --red: #dc2626;
@@ -262,6 +264,8 @@
 
   .btn-primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; width: 100%; padding: 13px; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25); }
   .btn-green { background: linear-gradient(135deg, #059669, #047857); color: #ffffff; width: 100%; padding: 13px; box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25); }
+  .btn-wa { background: linear-gradient(135deg, #16a34a, #15803d); color: #ffffff; width: 100%; padding: 12px; box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25); }
+  .btn-wa-sm { background: #dcfce7; color: #166534; border: 1px solid #86efac; padding: 5px 7px; font-size: 11px; }
   .btn-orange { background: linear-gradient(135deg, #d97706, #b45309); color: #ffffff; width: 100%; padding: 13px; box-shadow: 0 4px 10px rgba(217, 119, 6, 0.25); }
   .btn-gray { background: #334155; color: #ffffff; width: 100%; padding: 12px; }
   .btn-light { background: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1; }
@@ -308,8 +312,8 @@
     <div class="field">
       <label for="loginRole">ಪಾತ್ರ (Role)</label>
       <select id="loginRole">
-        <option value="ಶಾಖಾಧಿಕಾರಿ (JE)">ಶಾಖಾಧಿಕಾರಿ (Junior Engineer)</option>
-        <option value="ಲೈನ್‌ಮನ್">ಲೈನ್‌ಮನ್ (Lineman)</option>
+        <option value="ಶಾಖಾಧಿಕಾರಿ (JE)">ಶಾಖಾಧಿಕಾರಿ (Junior Engineer - Complete Section)</option>
+        <option value="ಲೈನ್‌ಮನ್">ಲೈನ್‌ಮನ್ (Lineman - Complaints Section)</option>
         <option value="Admin">Admin</option>
         <option value="ಮೇಲ್ವಿಚಾರಕ">ಮೇಲ್ವಿಚಾರಕ</option>
         <option value="ಮೀಟರ್ ರೀಡರ್">ಮೀಟರ್ ರೀಡರ್</option>
@@ -359,7 +363,7 @@
 
       <div class="card" style="border-left: 5px solid var(--orange);">
         <h3>🛠 Complaints Summary (ದೂರುಗಳ ಸಾರಾಂಶ)</h3>
-        <div class="stats" style="margin-bottom:0; grid-template-columns: repeat(3, 1fr);">
+        <div class="stats" style="margin-bottom:12px; grid-template-columns: repeat(3, 1fr);">
           <div class="stat stat-orange" style="background:#fff7ed; border-color:#fed7aa;">
             <div class="lbl">Registered (ನೋಂದಾಯಿತ)</div>
             <div class="num" id="s_comp_reg" style="color:var(--orange)">0</div>
@@ -373,6 +377,7 @@
             <div class="num" id="s_comp_pend" style="color:var(--red)">0</div>
           </div>
         </div>
+        <button class="btn-wa" onclick="shareDailySummaryWA()">📲 WhatsApp ನಲ್ಲಿ ದೈನಂದಿನ ಸಾರಾಂಶ ಕಳುಹಿಸಿ</button>
       </div>
 
       <div class="card">
@@ -492,7 +497,7 @@
         </form>
       </div>
       <div class="card">
-        <h3>ಪಾವತಿ ದಾಖಲೆಗಳು</h3>
+        <h3>ಪಾವತಿ ದಾಖಲೆಗಳು (WhatsApp ರಸೀದಿ ಕಳುಹಿಸಲು 📲 ಒತ್ತಿ)</h3>
         <div class="table-wrap">
           <table>
             <thead><tr><th>ದಿನಾಂಕ</th><th>RR No</th><th>ಹೆಸರು</th><th>ಮೊತ್ತ</th><th>ರಸೀದಿ</th><th>ಆಯ್ಕೆ</th></tr></thead>
@@ -536,7 +541,7 @@
         </form>
       </div>
       <div class="card">
-        <h3>Disconnection ದಾಖಲೆಗಳು</h3>
+        <h3>Disconnection ದಾಖಲೆಗಳು (WhatsApp ಕಳುಹಿಸಲು 📲 ಒತ್ತಿ)</h3>
         <div class="table-wrap">
           <table>
             <thead><tr><th>ದಿನಾಂಕ</th><th>RR No</th><th>ಹೆಸರು</th><th>Mobile</th><th>Meter SL</th><th>FR</th><th>Arrears</th><th>ಸ್ಥಿತಿ</th><th>Remarks</th><th>ಆಯ್ಕೆ</th></tr></thead>
@@ -551,7 +556,7 @@
       <!-- Complaints Summary inside Complaints Section -->
       <div class="card" style="border-left: 5px solid var(--orange);">
         <h3>🛠 Complaints Summary (ದೂರುಗಳ ಸಾರಾಂಶ)</h3>
-        <div class="stats" style="margin-bottom:0; grid-template-columns: repeat(3, 1fr);">
+        <div class="stats" style="margin-bottom:12px; grid-template-columns: repeat(3, 1fr);">
           <div class="stat stat-orange" style="background:#fff7ed; border-color:#fed7aa;">
             <div class="lbl">Registered (ನೋಂದಾಯಿತ)</div>
             <div class="num" id="s_comp_reg_2" style="color:var(--orange)">0</div>
@@ -565,6 +570,7 @@
             <div class="num" id="s_comp_pend_2" style="color:var(--red)">0</div>
           </div>
         </div>
+        <button class="btn-wa" onclick="shareCompSummaryWA()">📲 WhatsApp ನಲ್ಲಿ ದೂರುಗಳ ಸಾರಾಂಶ ಕಳುಹಿಸಿ</button>
       </div>
 
       <div class="card">
@@ -624,7 +630,7 @@
         </form>
       </div>
       <div class="card">
-        <h3>Complaints ದಾಖಲೆಗಳು (Attend ಮಾಡಲು ✏️ ಒತ್ತಿ)</h3>
+        <h3>Complaints ದಾಖಲೆಗಳು (WhatsApp ಕಳುಹಿಸಲು 📲 / Attend ಮಾಡಲು ✏️ ಒತ್ತಿ)</h3>
         <div class="table-wrap">
           <table>
             <thead><tr><th>ದಿನಾಂಕ</th><th>Docket</th><th>Type</th><th>RR No</th><th>ಹೆಸರು</th><th>Mobile</th><th>Registered By</th><th>Lineman</th><th>ಸ್ಥಿತಿ</th><th>Remarks</th><th>ಆಯ್ಕೆ</th></tr></thead>
@@ -672,6 +678,102 @@ let editPaidIdx = null;
 let editDiscIdx = null;
 let editCompIdx = null;
 let watchId = null, gpsTimer = null, bestAcc = null;
+
+// 1-Click WhatsApp Helper
+function openWhatsApp(msg, mobile = '') {
+  const digits = String(mobile || '').replace(/\D/g, '');
+  const phone = digits.length === 10 ? '91' + digits : (digits.length === 12 ? digits : '');
+  const url = phone
+    ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+    : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+}
+
+function shareDailySummaryWA() {
+  const today = new Date().toLocaleDateString('en-IN');
+  const compReg = comp.length;
+  const compSolved = comp.filter(c => isSolvedStatus(c.status)).length;
+  const compPend = compReg - compSolved;
+  const msg =
+`⚡ *GESCOM D1 Section - Daily Summary*
+📅 ದಿನಾಂಕ: ${today}
+👥 ಒಟ್ಟು ಗ್ರಾಹಕರು: ${customers.length}
+📍 GPS ಟ್ಯಾಗಿಂಗ್: ${Object.keys(gps).length}
+₹ Paid Entries: ${paid.length}
+⚡ Disconnections: ${disc.length}
+
+🛠 *Complaints Summary:*
+• Registered: ${compReg}
+• Solved: ${compSolved}
+• Pending: ${compPend}`;
+  openWhatsApp(msg);
+}
+
+function shareCompSummaryWA() {
+  const today = new Date().toLocaleDateString('en-IN');
+  const compReg = comp.length;
+  const compSolved = comp.filter(c => isSolvedStatus(c.status)).length;
+  const compPend = compReg - compSolved;
+  const msg =
+`🛠 *GESCOM D1 - Complaints Summary*
+📅 ದಿನಾಂಕ: ${today}
+• Registered (ನೋಂದಾಯಿತ): ${compReg}
+• Solved (ಸರಿಪಡಿಸಲಾಗಿದೆ): ${compSolved}
+• Pending (ಬಾಕಿ / ಇತರೆ): ${compPend}`;
+  openWhatsApp(msg);
+}
+
+function sendCompWA(idx) {
+  const c = comp[idx];
+  if (!c) return;
+  const mapLink = c.gps ? `\n📍 Location: https://maps.google.com/?q=${c.gps.replace(/\s+/g, '')}` : '';
+  const msg =
+`🛠 *GESCOM D1 - Complaint Update*
+📅 ದಿನಾಂಕ: ${c.date || '-'}
+🎫 Docket No: ${c.docket || '-'}
+⚠️ ದೂರಿನ ವಿಧ: ${c.type || '-'}
+🔢 RR No: ${c.rr || '-'}
+👤 ಹೆಸರು: ${c.name || '-'}
+📞 ಮೊಬೈಲ್: ${c.mob || '-'}
+📌 Area/Feeder: ${c.area || '-'}
+👷 Lineman: ${c.attendedBy || '-'}
+✅ ಸ್ಥಿತಿ: ${c.status || '-'}
+📝 Remarks: ${c.note || '-'}${mapLink}`;
+  openWhatsApp(msg);
+}
+
+function sendPaidWA(idx) {
+  const p = paid[idx];
+  if (!p) return;
+  const c = findCustByRR(p.rr);
+  const msg =
+`₹ *GESCOM D1 - Payment Confirmation*
+📅 ದಿನಾಂಕ: ${p.date || '-'}
+🔢 RR No: ${p.rr || '-'}
+👤 ಹೆಸರು: ${p.name || '-'}
+💰 ಪಾವತಿ ಮೊತ್ತ: ₹${p.amt ?? 0}
+🧾 ರಸೀದಿ No: ${p.rec || '-'}
+📝 ಟಿಪ್ಪಣಿ: ${p.note || '-'}
+ಧನ್ಯವಾದಗಳು!`;
+  openWhatsApp(msg, c?.mob || '');
+}
+
+function sendDiscWA(idx) {
+  const d = disc[idx];
+  if (!d) return;
+  const msg =
+`⚡ *GESCOM D1 - Disconnection Info*
+📅 ದಿನಾಂಕ: ${d.date || '-'}
+🔢 RR No: ${d.rr || '-'}
+👤 ಹೆಸರು: ${d.name || '-'}
+📞 ಮೊಬೈಲ್: ${d.mob || '-'}
+🔢 Meter SL No: ${d.meterSl || '-'}
+📊 Final Reading (FR): ${d.fr || '-'}
+💰 ಬಾಕಿ ಮೊತ್ತ (Arrears): ${d.arrears ? '₹' + d.arrears : '-'}
+📌 ಸ್ಥಿತಿ: ${d.status || '-'}
+📝 Remarks: ${d.note || '-'}`;
+  openWhatsApp(msg, d.mob || '');
+}
 
 function applyLastGpsMeta() {
   if ($('g_dtc') && !$('g_dtc').value) $('g_dtc').value = lastGpsMeta.dtc || '';
@@ -838,7 +940,7 @@ async function importCSV() {
     rev: g(x, cRev)
   }));
   if (write('customers', customers)) {
-    alert(customers.length + ' updated ಗ್ರಾಹಕರು ಯಶಸ್ವಿಯಾಗಿ ಲೋಡ್ ಆಗಿದ್ದಾರೆ!');
+    alert(customers.length + ' ಗ್ರಾಹಕರು ಯಶಸ್ವಿಯಾಗಿ ಲೋಡ್ ಆಗಿದ್ದಾರೆ!');
     refreshAll();
   }
 }
@@ -1058,7 +1160,7 @@ $('gpsForm').onsubmit = e => {
     $('g_dlms_type').value = lastGpsMeta.dlmsType;
     bestAcc = null;
     if ($('g_info_box')) $('g_info_box').classList.add('hidden');
-    $('gpsStatus').textContent = '✅ Saved ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ! (DTC / DTLMS / Feeder ಹಾಗೆಯೇ ಉಳಿಸಲಾಗಿದೆ)';
+    $('gpsStatus').textContent = '✅ ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ! (DTC / DTLMS / Feeder ಹಾಗೆಯೇ ಉಳಿಸಲಾಗಿದೆ)';
     refreshAll();
   }
 };
@@ -1081,7 +1183,7 @@ $('paidForm').onsubmit = e => {
     e.target.reset();
     $('p_date').value = new Date().toISOString().slice(0, 10);
     $('p_info_box').classList.add('hidden');
-    alert('✅ Paid Entry SAVED!');
+    alert('✅ Paid Entry ಉಳಿಸಲಾಗಿದೆ!');
     refreshAll();
   }
 };
@@ -1108,7 +1210,7 @@ $('discForm').onsubmit = e => {
     e.target.reset();
     $('d_date').value = new Date().toISOString().slice(0, 10);
     $('d_info_box').classList.add('hidden');
-    alert('✅ Disconnection Entry Saved!');
+    alert('✅ Disconnection Entry ಉಳಿಸಲಾಗಿದೆ!');
     refreshAll();
   }
 };
@@ -1210,17 +1312,17 @@ function refreshAll() {
   }).join('') || '<tr><td colspan="8" class="muted">ಇನ್ನೂ ಯಾವುದೇ GPS ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
 
   $('paidTable').innerHTML = paid.map((p, i) => ({ p, i })).reverse().slice(0, 20).map(({ p, i }) =>
-    `<tr><td>${esc(p.date)}</td><td><b>${esc(p.rr)}</b></td><td>${esc(p.name)}</td><td>₹${p.amt}</td><td>${esc(p.rec)}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="editPaid(${i})">✏️</button> <button class="btn-danger" style="padding:5px 7px;font-size:11px" onclick="deletePaid(${i})">🗑</button></td></tr>`
+    `<tr><td>${esc(p.date)}</td><td><b>${esc(p.rr)}</b></td><td>${esc(p.name)}</td><td>₹${p.amt}</td><td>${esc(p.rec)}</td><td style="white-space:nowrap"><button class="btn-wa-sm" onclick="sendPaidWA(${i})" title="WhatsApp">📲</button> <button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="editPaid(${i})">✏️</button> <button class="btn-danger" style="padding:5px 7px;font-size:11px" onclick="deletePaid(${i})">🗑</button></td></tr>`
   ).join('') || '<tr><td colspan="6" class="muted">ಇನ್ನೂ ಯಾವುದೇ ಪಾವತಿ ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
 
   $('discTable').innerHTML = disc.map((d, i) => ({ d, i })).reverse().slice(0, 20).map(({ d, i }) =>
-    `<tr><td>${esc(d.date)}</td><td><b>${esc(d.rr)}</b></td><td>${esc(d.name)}</td><td>${esc(d.mob || '-')}</td><td>${esc(d.meterSl || '-')}</td><td>${esc(d.fr || '-')}</td><td>${d.arrears ? '₹' + esc(d.arrears) : '-'}</td><td>${esc(d.status)}</td><td>${esc(d.note || '-')}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="editDisc(${i})">✏️</button> <button class="btn-danger" style="padding:5px 7px;font-size:11px" onclick="deleteDisc(${i})">🗑</button></td></tr>`
+    `<tr><td>${esc(d.date)}</td><td><b>${esc(d.rr)}</b></td><td>${esc(d.name)}</td><td>${esc(d.mob || '-')}</td><td>${esc(d.meterSl || '-')}</td><td>${esc(d.fr || '-')}</td><td>${d.arrears ? '₹' + esc(d.arrears) : '-'}</td><td>${esc(d.status)}</td><td>${esc(d.note || '-')}</td><td style="white-space:nowrap"><button class="btn-wa-sm" onclick="sendDiscWA(${i})" title="WhatsApp">📲</button> <button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="editDisc(${i})">✏️</button> <button class="btn-danger" style="padding:5px 7px;font-size:11px" onclick="deleteDisc(${i})">🗑</button></td></tr>`
   ).join('') || '<tr><td colspan="10" class="muted">ಇನ್ನೂ ಯಾವುದೇ Disconnection ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
 
   if ($('compTable')) {
     $('compTable').innerHTML = comp.map((c, i) => ({ c, i })).reverse().slice(0, 30).map(({ c, i }) => {
       const solved = isSolvedStatus(c.status);
-      return `<tr><td>${esc(c.date)}</td><td>${esc(c.docket || '-')}</td><td><b>${esc(c.type)}</b></td><td>${esc(c.rr || '-')}</td><td>${esc(c.name || '-')}</td><td>${esc(c.mob || '-')}</td><td>${esc(c.regBy || c.user || '-')}</td><td>${esc(c.attendedBy || '-')}</td><td><span class="badge ${solved ? 'badge-ok' : 'badge-pending'}">${esc(c.status)}</span></td><td>${esc(c.note || '-')}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="editComp(${i})" title="Attend / Edit">✏️</button> <button class="btn-danger" style="padding:5px 7px;font-size:11px" onclick="deleteComp(${i})">🗑</button></td></tr>`;
+      return `<tr><td>${esc(c.date)}</td><td>${esc(c.docket || '-')}</td><td><b>${esc(c.type)}</b></td><td>${esc(c.rr || '-')}</td><td>${esc(c.name || '-')}</td><td>${esc(c.mob || '-')}</td><td>${esc(c.regBy || c.user || '-')}</td><td>${esc(c.attendedBy || '-')}</td><td><span class="badge ${solved ? 'badge-ok' : 'badge-pending'}">${esc(c.status)}</span></td><td>${esc(c.note || '-')}</td><td style="white-space:nowrap"><button class="btn-wa-sm" onclick="sendCompWA(${i})" title="WhatsApp">📲</button> <button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="editComp(${i})" title="Attend / Edit">✏️</button> <button class="btn-danger" style="padding:5px 7px;font-size:11px" onclick="deleteComp(${i})">🗑</button></td></tr>`;
     }).join('') || '<tr><td colspan="11" class="muted">ಇನ್ನೂ ಯಾವುದೇ Complaint ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
   }
 
