@@ -13,7 +13,6 @@
     --blue-dark: #1d4ed8;
     --green: #059669;
     --green-dark: #047857;
-    --wa: #16a34a;
     --orange: #d97706;
     --orange-dark: #b45309;
     --red: #dc2626;
@@ -85,4 +84,1275 @@
   }
   .login-card h2 { margin: 0 0 4px; color: var(--navy); font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
   .login-card p { color: var(--muted); font-size: 13px; margin: 0 0 24px; font-weight: 500; }
-  .login-card
+  .login-card .field { text-align: left; margin-bottom: 16px; }
+  .pass-wrap { position: relative; }
+  .pass-wrap input { padding-right: 46px; }
+  .toggle-pass {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    background: transparent; color: var(--muted); padding: 6px 10px; font-size: 16px;
+  }
+  .login-error { color: var(--red); font-size: 12px; font-weight: 700; margin-bottom: 12px; min-height: 18px; }
+
+  /* Topbar */
+  .topbar {
+    background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+    color: #ffffff;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+  }
+  .topbar h1 { font-size: 17px; margin: 0; font-weight: 800; letter-spacing: -0.2px; display: flex; align-items: center; gap: 6px; }
+  .topbar small { font-size: 11px; color: #94a3b8; display: block; margin-top: 2px; font-weight: 500; }
+  .pill {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    font-size: 12px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .pill:hover { background: rgba(255, 255, 255, 0.24); }
+
+  /* Tabs Navigation */
+  .tabs {
+    display: flex;
+    overflow-x: auto;
+    background: #ffffff;
+    border-bottom: 1px solid var(--line);
+    padding: 8px 12px;
+    gap: 8px;
+    position: sticky;
+    top: 63px;
+    z-index: 19;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button {
+    background: #f8fafc;
+    color: #475569;
+    border: 1px solid var(--line);
+    white-space: nowrap;
+    padding: 9px 14px;
+    font-size: 13px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .tabs button.active {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  }
+
+  /* Layout & Cards */
+  main { max-width: 960px; margin: 0 auto; padding: 16px 14px; }
+  .page { display: none; animation: fadeIn 0.2s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card h3 {
+    margin: 0 0 14px;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Stats Grid */
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media(min-width: 640px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+  .stat {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 12px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+  }
+  .stat::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: var(--navy);
+  }
+  .stat.stat-blue::before { background: var(--blue); }
+  .stat.stat-green::before { background: var(--green); }
+  .stat.stat-red::before { background: var(--red); }
+  .stat.stat-orange::before { background: var(--orange); }
+  .stat .num { font-size: 28px; font-weight: 800; color: var(--navy); margin: 4px 0 2px; line-height: 1.2; }
+  .stat .lbl { font-size: 12px; color: var(--muted); font-weight: 700; }
+
+  /* Quick Actions & Export Grid */
+  .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media(min-width: 640px) { .quick-grid { grid-template-columns: repeat(3, 1fr); } }
+  .quick-btn {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    color: var(--navy);
+    padding: 16px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 12px;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04);
+  }
+  .quick-btn:hover { background: #eff6ff; border-color: var(--blue); color: var(--blue); }
+  .quick-btn .ico { font-size: 22px; }
+
+  /* Solid High-Contrast Export Buttons */
+  .export-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media(min-width: 560px) { .export-grid { grid-template-columns: repeat(2, 1fr); } }
+  .export-btn {
+    padding: 16px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffffff !important;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    width: 100%;
+  }
+  .export-gps { background: linear-gradient(135deg, #059669, #047857) !important; }
+  .export-paid { background: linear-gradient(135deg, #2563eb, #1d4ed8) !important; }
+  .export-disc { background: linear-gradient(135deg, #334155, #0f172a) !important; }
+  .export-comp { background: linear-gradient(135deg, #d97706, #b45309) !important; }
+  .export-json {
+    background: #0f172a !important;
+    color: #ffffff !important;
+    width: 100%;
+    padding: 15px;
+    font-size: 14px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+  }
+
+  /* Forms */
+  .form-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media(min-width: 600px) { .form-grid { grid-template-columns: 1fr 1fr; } .full { grid-column: 1 / -1; } }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 6px; }
+  .field input, .field select {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+  .field input[readonly] { background: #f1f5f9; color: #334155; font-weight: 600; }
+
+  .btn-primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; width: 100%; padding: 13px; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25); }
+  .btn-green { background: linear-gradient(135deg, #059669, #047857); color: #ffffff; width: 100%; padding: 13px; box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25); }
+  .btn-orange { background: linear-gradient(135deg, #d97706, #b45309); color: #ffffff; width: 100%; padding: 13px; box-shadow: 0 4px 10px rgba(217, 119, 6, 0.25); }
+  .btn-gray { background: #334155; color: #ffffff; width: 100%; padding: 12px; }
+  .btn-light { background: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1; }
+  .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+
+  .gps-status { font-size: 12px; font-weight: 700; margin-top: 8px; display: block; color: var(--blue); }
+  .search-results { max-height: 240px; overflow-y: auto; border: 1px solid #cbd5e1; border-radius: 10px; margin-top: 8px; background: #fff; box-shadow: var(--shadow-sm); }
+  .search-item { padding: 11px 12px; border-bottom: 1px solid var(--line); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .search-item:hover { background: #eff6ff; }
+  .search-item:last-child { border-bottom: 0; }
+
+  /* Badges */
+  .badge { font-size: 11px; padding: 4px 9px; border-radius: 999px; font-weight: 700; display: inline-block; }
+  .badge-ok { background: #dcfce7; color: #166534; }
+  .badge-pending { background: #fef3c7; color: #92400e; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 640px; background: #fff; }
+  th, td { padding: 11px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { background: #f8fafc; color: #334155; font-weight: 800; text-transform: uppercase; font-size: 11px; letter-spacing: 0.3px; }
+  tr:hover td { background: #f8fafc; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .info-banner {
+    background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+    padding: 10px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-wrap">
+  <form class="login-card" onsubmit="doLogin(event)">
+    <div class="logo">⚡</div>
+    <h2>GESCOM D1</h2>
+    <p>Smart GPS &amp; Field Operations Dashboard</p>
+    <div class="field">
+      <label for="loginName">ಬಳಕೆದಾರರ ಹೆಸರು (User Name)</label>
+      <input id="loginName" type="text" placeholder="ನಿಮ್ಮ ಹೆಸರು ನಮೂದಿಸಿ" autocomplete="username" required>
+    </div>
+    <div class="field">
+      <label for="loginRole">ಪಾತ್ರ (Role)</label>
+      <select id="loginRole">
+        <option value="ಶಾಖಾಧಿಕಾರಿ (JE)">ಶಾಖಾಧಿಕಾರಿ (Junior Engineer)</option>
+        <option value="ಲೈನ್‌ಮನ್">ಲೈನ್‌ಮನ್ (Lineman)</option>
+        <option value="Admin">Admin</option>
+        <option value="ಮೇಲ್ವಿಚಾರಕ">ಮೇಲ್ವಿಚಾರಕ</option>
+        <option value="ಮೀಟರ್ ರೀಡರ್">ಮೀಟರ್ ರೀಡರ್</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="loginPass">ಪಾಸ್‌ವರ್ಡ್ (Password)</label>
+      <div class="pass-wrap">
+        <input id="loginPass" type="password" placeholder="ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ" autocomplete="current-password" required>
+        <button type="button" class="toggle-pass" onclick="togglePass()" aria-label="Show password">👁</button>
+      </div>
+    </div>
+    <div id="loginError" class="login-error"></div>
+    <button type="submit" class="btn-primary">ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆಯಿರಿ</button>
+  </form>
+</div>
+
+<!-- MAIN APP -->
+<div id="appScreen" class="hidden">
+  <header class="topbar">
+    <div>
+      <h1>⚡ GESCOM D1</h1>
+      <small id="userLabel">Admin</small>
+    </div>
+    <button class="pill" onclick="doLogout()">ಲಾಗ್‌ಔಟ್</button>
+  </header>
+
+  <nav class="tabs" id="navTabs">
+    <button class="active" data-p="dash" onclick="showPage('dash')">▦ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್</button>
+    <button data-p="gps" onclick="showPage('gps')">📍 GPS Entry</button>
+    <button data-p="customers" onclick="showPage('customers')">👥 ಗ್ರಾಹಕರು</button>
+    <button data-p="paid" onclick="showPage('paid')">₹ Paid Entry</button>
+    <button data-p="disc" onclick="showPage('disc')">⚡ Disconnection</button>
+    <button data-p="comp" onclick="showPage('comp')">🛠 Complaints</button>
+    <button data-p="reports" onclick="showPage('reports')">📥 Reports / Export</button>
+  </nav>
+
+  <main>
+    <!-- 1. DASHBOARD -->
+    <section id="dash" class="page active">
+      <div class="stats">
+        <div class="stat"><div class="lbl">ಒಟ್ಟು ಗ್ರಾಹಕರು</div><div class="num" id="s_cust">0</div></div>
+        <div class="stat stat-blue"><div class="lbl">GPS ಟ್ಯಾಗಿಂಗ್</div><div class="num" id="s_gps" style="color:var(--blue)">0</div></div>
+        <div class="stat stat-green"><div class="lbl">Paid Entries</div><div class="num" id="s_paid" style="color:var(--green)">0</div></div>
+        <div class="stat stat-red"><div class="lbl">Disconnections</div><div class="num" id="s_disc" style="color:var(--red)">0</div></div>
+      </div>
+
+      <div class="card" style="border-left: 5px solid var(--orange);">
+        <h3>🛠 Complaints Summary (ದೂರುಗಳ ಸಾರಾಂಶ)</h3>
+        <div class="stats" style="margin-bottom:0; grid-template-columns: repeat(3, 1fr);">
+          <div class="stat stat-orange" style="background:#fff7ed; border-color:#fed7aa;">
+            <div class="lbl">Registered (ನೋಂದಾಯಿತ)</div>
+            <div class="num" id="s_comp_reg" style="color:var(--orange)">0</div>
+          </div>
+          <div class="stat stat-green" style="background:#f0fdf4; border-color:#bbf7d0;">
+            <div class="lbl">Solved (ಸರಿಪಡಿಸಲಾಗಿದೆ)</div>
+            <div class="num" id="s_comp_solved" style="color:var(--green)">0</div>
+          </div>
+          <div class="stat stat-red" style="background:#fef2f2; border-color:#fecaca;">
+            <div class="lbl">Pending (ಬಾಕಿ / ಇತರೆ)</div>
+            <div class="num" id="s_comp_pend" style="color:var(--red)">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>⚡ ತ್ವರಿತ ಆಯ್ಕೆಗಳು (Quick Actions)</h3>
+        <div class="quick-grid">
+          <button class="quick-btn" onclick="showPage('gps')"><span class="ico">📍</span>GPS Tagging</button>
+          <button class="quick-btn" onclick="showPage('paid')"><span class="ico">₹</span>Paid Entry</button>
+          <button class="quick-btn" onclick="showPage('disc')"><span class="ico">⚡</span>Disconnection</button>
+          <button class="quick-btn" onclick="showPage('comp')"><span class="ico">🛠</span>Complaints (JE / LM)</button>
+          <button class="quick-btn" onclick="showPage('customers')"><span class="ico">👥</span>ಗ್ರಾಹಕರ ಪಟ್ಟಿ</button>
+          <button class="quick-btn" onclick="showPage('reports')"><span class="ico">📥</span>CSV Export</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🕒 ಇತ್ತೀಚಿನ ಚಟುವಟಿಕೆಗಳು</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ಸಮಯ</th><th>RR No</th><th>ಕೆಲಸ</th><th>ಬಳಕೆದಾರರು</th></tr></thead>
+            <tbody id="recentTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GPS TAGGING -->
+    <section id="gps" class="page">
+      <div class="card">
+        <h3>🔍 ಗ್ರಾಹಕರನ್ನು ಹುಡುಕಿ (ವೇಗವಾಗಿ ತುಂಬಲು)</h3>
+        <div class="field">
+          <input id="gpsSearch" placeholder="RR No / Account ID / ಹೆಸರು ಟೈಪ್ ಮಾಡಿ..." oninput="searchForGPS()">
+        </div>
+        <div id="gpsSearchRes" class="search-results hidden"></div>
+      </div>
+
+      <div class="card">
+        <h3>📍 GPS Tagging Entry</h3>
+        <form id="gpsForm" class="form-grid">
+          <div class="field"><label>RR No *</label><input id="g_rr" required></div>
+          <div class="field"><label>Account ID</label><input id="g_aid" inputmode="numeric"></div>
+          <div class="field full hidden info-banner" id="g_info_box"></div>
+          <div class="field"><label>ಗ್ರಾಹಕರ ಹೆಸರು</label><input id="g_name"></div>
+          <div class="field"><label>ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (Mobile No - ಅಗತ್ಯವಿದ್ದರೆ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ)</label><input id="g_mob" type="tel" maxlength="10" placeholder="10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ"></div>
+          <div class="field"><label>Pole ಸಂಖ್ಯೆ *</label><input id="g_pole" required></div>
+          <div class="field"><label>DLMS / Non-DLMS</label>
+            <select id="g_dlms_type">
+              <option value="DLMS">DLMS</option>
+              <option value="Non-DLMS">Non-DLMS</option>
+            </select>
+          </div>
+          <div class="field"><label>ಪರಿವರ್ತಕದ ಹೆಸರು (DTC) <small style="color:var(--green);font-weight:700">(ಆಟೋ-ಸೇವ್ ಆಗಿರುತ್ತದೆ)</small></label><input id="g_dtc"></div>
+          <div class="field"><label>DTLMS ಕೋಡ್</label><input id="g_dtlms"></div>
+          <div class="field"><label>ಫೀಡರ್ ಹೆಸರು (Feeder)</label><input id="g_feeder"></div>
+          <div class="field"><label>Remarks / ಟಿಪ್ಪಣಿ</label><input id="g_remarks" placeholder="ಯಾವುದೇ ಟಿಪ್ಪಣಿ ಇದ್ದರೆ ನಮೂದಿಸಿ"></div>
+          <div class="field full">
+            <label>GPS (Latitude, Longitude)</label>
+            <input id="g_gps" readonly placeholder="ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ GPS ಪಡೆಯಿರಿ">
+            <button type="button" class="btn-gray" style="margin-top:8px" onclick="getAccurateGPS()">📍 ನಿಖರ GPS ಪಡೆಯಿರಿ</button>
+            <span id="gpsStatus" class="gps-status"></span>
+          </div>
+          <div class="field full"><button type="submit" class="btn-primary">💾 GPS ವಿವರ Save</button></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>ಇತ್ತೀಚಿನ GPS ದಾಖಲೆಗಳು</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>RR No</th><th>ಹೆಸರು</th><th>Mobile</th><th>DLMS</th><th>Pole</th><th>GPS</th><th>Remarks</th><th>ಆಯ್ಕೆ</th></tr></thead>
+            <tbody id="gpsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CUSTOMERS LIST -->
+    <section id="customers" class="page">
+      <div class="card">
+        <h3>👥 ಗ್ರಾಹಕರ ಪಟ್ಟಿ (Excel / CSV Import)</h3>
+        <p class="muted" style="margin-top:0"><b>Excel (.xlsx, .xls)</b> ಅಥವಾ <b>CSV (.csv)</b> ಫೈಲ್ ಅನ್ನು ನೇರವಾಗಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.<br>Header ಫಾರ್ಮ್ಯಾಟ್: <b>SL NO, TR, ACC ID, RR NO, NAME, AD1, STATUS, MR, BD, MOBILE, arrears, demand, collection, Last payment date, Rev_balance</b></p>
+        <div class="form-grid" style="margin-bottom:14px">
+          <div class="field"><input type="file" id="csvFile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></div>
+          <div class="field"><button class="btn-primary" onclick="importCSV()">⬆ Excel / CSV ಲೋಡ್ ಮಾಡಿ</button></div>
+        </div>
+        <div class="field"><input id="custSearch" placeholder="RR NO / ACC ID / NAME / MOBILE / MR ಹುಡುಕಿ..." oninput="renderCustomers()"></div>
+        <p id="csvInfo" class="muted" style="margin:10px 0; font-weight:700; color:var(--navy)"></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>RR NO</th><th>ACC ID</th><th>NAME</th><th>MOBILE</th><th>MR</th><th>Rev_balance</th><th>STATUS</th><th>GPS</th><th>ಆಯ್ಕೆ</th></tr></thead>
+            <tbody id="custTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PAID ENTRY -->
+    <section id="paid" class="page">
+      <div class="card">
+        <h3>🔍 ಗ್ರಾಹಕರನ್ನು ಹುಡುಕಿ (Auto-fill)</h3>
+        <div class="field">
+          <input id="paidSearch" placeholder="RR NO / ACC ID / NAME / MOBILE ಟೈಪ್ ಮಾಡಿ..." oninput="searchCustomers('paidSearch','paidSearchRes','paid')">
+        </div>
+        <div id="paidSearchRes" class="search-results hidden"></div>
+      </div>
+      <div class="card">
+        <h3>₹ Paid Entry</h3>
+        <form id="paidForm" class="form-grid">
+          <div class="field"><label>RR No *</label><input id="p_rr" required></div>
+          <div class="field"><label>Account ID</label><input id="p_aid"></div>
+          <div class="field full hidden info-banner" id="p_info_box"></div>
+          <div class="field"><label>ಗ್ರಾಹಕರ ಹೆಸರು</label><input id="p_name"></div>
+          <div class="field"><label>ಪಾವತಿ ಮೊತ್ತ (₹) *</label><input id="p_amt" type="number" step="0.01" required></div>
+          <div class="field"><label>ರಸೀದಿ / Receipt No</label><input id="p_rec"></div>
+          <div class="field"><label>ದಿನಾಂಕ *</label><input id="p_date" type="date" required></div>
+          <div class="field full"><label>ಟಿಪ್ಪಣಿ</label><input id="p_note"></div>
+          <div class="field full"><button type="submit" class="btn-green">💾 Paid Entry Save</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h3>ಪಾವತಿ ದಾಖಲೆಗಳು</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ದಿನಾಂಕ</th><th>RR No</th><th>ಹೆಸರು</th><th>ಮೊತ್ತ</th><th>ರಸೀದಿ</th><th>ಆಯ್ಕೆ</th></tr></thead>
+            <tbody id="paidTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. DISCONNECTION -->
+    <section id="disc" class="page">
+      <div class="card">
+        <h3>🔍 ಗ್ರಾಹಕರನ್ನು ಹುಡುಕಿ (Auto-fill)</h3>
+        <div class="field">
+          <input id="discSearch" placeholder="RR NO / ACC ID / NAME / MOBILE ಟೈಪ್ ಮಾಡಿ..." oninput="searchCustomers('discSearch','discSearchRes','disc')">
+        </div>
+        <div id="discSearchRes" class="search-results hidden"></div>
+      </div>
+      <div class="card">
+        <h3>⚡ Disconnection Entry</h3>
+        <form id="discForm" class="form-grid">
+          <div class="field"><label>RR No *</label><input id="d_rr" required></div>
+          <div class="field"><label>Account ID</label><input id="d_aid"></div>
+          <div class="field full hidden info-banner" id="d_info_box"></div>
+          <div class="field"><label>ಗ್ರಾಹಕರ ಹೆಸರು</label><input id="d_name"></div>
+          <div class="field"><label>ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (Mobile No)</label><input id="d_mob" type="tel" maxlength="10" placeholder="10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ"></div>
+          <div class="field"><label>ಮೀಟರ್ SL ಸಂಖ್ಯೆ (Meter SL No)</label><input id="d_meter_sl" placeholder="ಮೀಟರ್ SL No"></div>
+          <div class="field"><label>ಅಂತಿಮ ರೀಡಿಂಗ್ (Final Reading - FR)</label><input id="d_fr" type="number" step="0.01" placeholder="FR"></div>
+          <div class="field"><label>ಬಾಕಿ ಮೊತ್ತ (Arrears Amount ₹)</label><input id="d_arrears" type="number" step="0.01" placeholder="₹"></div>
+          <div class="field"><label>ದಿನಾಂಕ *</label><input id="d_date" type="date" required></div>
+          <div class="field"><label>ಸ್ಥಿತಿ</label>
+            <select id="d_status">
+              <option>Diss_connected</option>
+              <option>ಪ್ರಯತ್ನಿಸಲಾಗಿದೆ</option>
+              <option>Paid</option>
+              <option>Under_Diss</option>
+            </select>
+          </div>
+          <div class="field full"><label>Remarks / ಟಿಪ್ಪಣಿ</label><input id="d_note" placeholder="ಕಾರಣ / ಟಿಪ್ಪಣಿ ನಮೂದಿಸಿ"></div>
+          <div class="field full"><button type="submit" class="btn-primary">💾 Disconnection ಉಳಿಸಿ</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Disconnection ದಾಖಲೆಗಳು</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ದಿನಾಂಕ</th><th>RR No</th><th>ಹೆಸರು</th><th>Mobile</th><th>Meter SL</th><th>FR</th><th>Arrears</th><th>ಸ್ಥಿತಿ</th><th>Remarks</th><th>ಆಯ್ಕೆ</th></tr></thead>
+            <tbody id="discTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. COMPLAINTS (JE REGISTER + LINEMAN ATTEND) -->
+    <section id="comp" class="page">
+      <!-- Complaints Summary inside Complaints Section -->
+      <div class="card" style="border-left: 5px solid var(--orange);">
+        <h3>🛠 Complaints Summary (ದೂರುಗಳ ಸಾರಾಂಶ)</h3>
+        <div class="stats" style="margin-bottom:0; grid-template-columns: repeat(3, 1fr);">
+          <div class="stat stat-orange" style="background:#fff7ed; border-color:#fed7aa;">
+            <div class="lbl">Registered (ನೋಂದಾಯಿತ)</div>
+            <div class="num" id="s_comp_reg_2" style="color:var(--orange)">0</div>
+          </div>
+          <div class="stat stat-green" style="background:#f0fdf4; border-color:#bbf7d0;">
+            <div class="lbl">Solved (ಸರಿಪಡಿಸಲಾಗಿದೆ)</div>
+            <div class="num" id="s_comp_solved_2" style="color:var(--green)">0</div>
+          </div>
+          <div class="stat stat-red" style="background:#fef2f2; border-color:#fecaca;">
+            <div class="lbl">Pending (ಬಾಕಿ / ಇತರೆ)</div>
+            <div class="num" id="s_comp_pend_2" style="color:var(--red)">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🔍 ಗ್ರಾಹಕರನ್ನು ಹುಡುಕಿ (Auto-fill)</h3>
+        <div class="field">
+          <input id="compSearch" placeholder="RR NO / ACC ID / NAME / MOBILE ಟೈಪ್ ಮಾಡಿ..." oninput="searchCustomers('compSearch','compSearchRes','comp')">
+        </div>
+        <div id="compSearchRes" class="search-results hidden"></div>
+      </div>
+      <div class="card">
+        <h3>🛠 Complaint Register (by JE) &amp; Attend (by Lineman)</h3>
+        <form id="compForm" class="form-grid">
+          <div class="field"><label>Complaint / Docket No</label><input id="c_docket" placeholder="ಉದಾ: CMP12345"></div>
+          <div class="field"><label>Complaint Type / ದೂರಿನ ವಿಧ *</label>
+            <select id="c_type" required>
+              <option value="">-- ಆಯ್ಕೆ ಮಾಡಿ (Select Type) --</option>
+              <option value="Reconnection">Reconnection (ರೀಕನೆಕ್ಷನ್)</option>
+              <option value="Fuse Off Call">Fuse Off Call (ಫ್ಯೂಸ್ ಆಫ್ ಕಾಲ್)</option>
+              <option value="Service Wire Change">Service Wire Change (ಸರ್ವಿಸ್ ವೈರ್ ಚೇಂಜ್)</option>
+              <option value="Spark on Pole or DTC">Spark on Pole or DTC (ಪೋಲ್ / ಡಿಟಿಸಿ ಮೇಲೆ ಸ್ಪಾರ್ಕ್)</option>
+              <option value="No Power">No Power (ಪವರ್ ಇಲ್ಲ)</option>
+              <option value="Voltage Fluctuation">Voltage Fluctuation (ವೋಲ್ಟೇಜ್ ಸಮಸ್ಯೆ)</option>
+              <option value="Line / Cable Fault">Line / Cable Fault (ವೈರ್ / ಕೇಬಲ್ ಕಟ್)</option>
+              <option value="Transformer / DTR Issue">Transformer / DTR Issue (ಟ್ರಾನ್ಸ್‌ಫಾರ್ಮರ್ ಸಮಸ್ಯೆ)</option>
+              <option value="Meter Burnt / Faulty">Meter Burnt / Faulty (ಮೀಟರ್ ಸುಟ್ಟಿದೆ / ಕೆಟ್ಟಿದೆ)</option>
+              <option value="Others">Others (ಇತರೆ)</option>
+            </select>
+          </div>
+          <div class="field"><label>RR No</label><input id="c_rr" placeholder="RR No (ಇದ್ದರೆ ನಮೂದಿಸಿ)"></div>
+          <div class="field"><label>Account ID</label><input id="c_aid"></div>
+          <div class="field full hidden info-banner" id="c_info_box"></div>
+          <div class="field"><label>ಗ್ರಾಹಕರ ಹೆಸರು</label><input id="c_name"></div>
+          <div class="field"><label>ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (Mobile No)</label><input id="c_mob" type="tel" maxlength="10" placeholder="10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ"></div>
+          <div class="field"><label>Feeder / DTC / Area</label><input id="c_area" placeholder="ಫೀಡರ್ ಅಥವಾ ಏರಿಯಾ ಹೆಸರು"></div>
+          <div class="field"><label>ದಿನಾಂಕ *</label><input id="c_date" type="date" required></div>
+          <div class="field"><label>Registered By (JE / ಸಿಬ್ಬಂದಿ)</label><input id="c_reg_by" placeholder="JE / ನೋಂದಾಯಿಸಿದವರ ಹೆಸರು"></div>
+          <div class="field"><label>Assigned / Attended By (ಲೈನ್‌ಮ್ಯಾನ್)</label><input id="c_by" placeholder="ಲೈನ್‌ಮ್ಯಾನ್ ಹೆಸರು"></div>
+          <div class="field full"><label>ಸ್ಥಿತಿ / Reply (Status)</label>
+            <select id="c_status">
+              <option value="Pending / ಬಾಕಿ">Pending (ನೋಂದಾಯಿತ / ಬಾಕಿ)</option>
+              <option value="Attended / ಸರಿಪಡಿಸಲಾಗಿದೆ">Attended (ಸರಿಪಡಿಸಲಾಗಿದೆ)</option>
+              <option value="Arrears Pending / ಅರಿಯರ್ಸ್ ಬಾಕಿ ಇದೆ">Arrears Pending (ಅರಿಯರ್ಸ್ ಬಾಕಿ ಇದೆ)</option>
+              <option value="Not Receiving Call / ಫೋನ್ ರಿಸೀವ್ ಮಾಡುತ್ತಿಲ್ಲ">Not Receiving Call (ಫೋನ್ ರಿಸೀವ್ ಮಾಡುತ್ತಿಲ್ಲ)</option>
+              <option value="Not Reachable / ನಾಟ್ ರೀಚಬಲ್">Not Reachable (ನಾಟ್ ರೀಚಬಲ್ ಇದೆ)</option>
+              <option value="In Progress / ಪ್ರಗತಿಯಲ್ಲಿದೆ">In Progress (ಪ್ರಗತಿಯಲ್ಲಿದೆ)</option>
+              <option value="Others / ಬೇರೆಯವರ ವಿಷಯ">Others (ಬೇರೆಯವರ ವಿಷಯ / ಇತರೆ)</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>GPS (Latitude, Longitude)</label>
+            <input id="c_gps" readonly placeholder="ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ GPS ಪಡೆಯಿರಿ (ಐಚ್ಛಿಕ)">
+            <button type="button" class="btn-gray" style="margin-top:8px" onclick="getCompGPS()">📍 ಸ್ಥಳದ GPS ಪಡೆಯಿರಿ</button>
+            <span id="compGpsStatus" class="gps-status"></span>
+          </div>
+          <div class="field full"><label>Materials Used / Remarks (ಟಿಪ್ಪಣಿ)</label><input id="c_note" placeholder="ಬಳಸಿದ ಸಾಮಗ್ರಿ ಅಥವಾ ಟಿಪ್ಪಣಿ ನಮೂದಿಸಿ"></div>
+          <div class="field full"><button type="submit" class="btn-orange">💾 Complaint Save / Update</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Complaints ದಾಖಲೆಗಳು (Attend ಮಾಡಲು ✏️ ಒತ್ತಿ)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ದಿನಾಂಕ</th><th>Docket</th><th>Type</th><th>RR No</th><th>ಹೆಸರು</th><th>Mobile</th><th>Registered By</th><th>Lineman</th><th>ಸ್ಥಿತಿ</th><th>Remarks</th><th>ಆಯ್ಕೆ</th></tr></thead>
+            <tbody id="compTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. REPORTS & EXPORT -->
+    <section id="reports" class="page">
+      <div class="card">
+        <h3>📥 Excel (CSV) ಮತ್ತು Backup Export</h3>
+        <p class="muted" style="margin-top:0">ಪ್ರತಿಯೊಂದು ವಿಭಾಗದ ವರದಿಯನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ CSV (Excel) ರೂಪದಲ್ಲಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ.</p>
+        <div class="export-grid">
+          <button class="export-btn export-gps" onclick="exportGPS()">📍 GPS_DATA CSV Export</button>
+          <button class="export-btn export-paid" onclick="exportPaid()">₹ Paid CSV Export</button>
+          <button class="export-btn export-disc" onclick="exportDisc()">⚡ Disconnection CSV</button>
+          <button class="export-btn export-comp" onclick="exportComp()">🛠 Complaints CSV</button>
+        </div>
+        <hr style="border:0; border-top:1px solid var(--line); margin:18px 0;">
+        <button class="export-json" onclick="exportFullBackup()">📦 ಪೂರ್ಣ ಡೇಟಾ Backup (JSON)</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem('d1_' + k)) ?? d; } catch { return d; } };
+const write = (k, v) => { try { localStorage.setItem('d1_' + k, JSON.stringify(v)); return true; } catch { alert('Storage ತುಂಬಿದೆ ಅಥವಾ ಬ್ರೌಸರ್ ಸಪೋರ್ಟ್ ಇಲ್ಲ!'); return false; } };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const csvEsc = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+
+let customers = read('customers', []);
+let gps = read('gps', {});
+let paid = read('paid', []);
+let disc = read('disc', []);
+let comp = read('comp', []);
+let activity = read('activity', []);
+let user = read('user', null);
+
+let lastGpsMeta = read('last_gps_meta', { dtc: '', dtlms: '', feeder: '', dlmsType: 'DLMS' });
+let editPaidIdx = null;
+let editDiscIdx = null;
+let editCompIdx = null;
+let watchId = null, gpsTimer = null, bestAcc = null;
+
+function applyLastGpsMeta() {
+  if ($('g_dtc') && !$('g_dtc').value) $('g_dtc').value = lastGpsMeta.dtc || '';
+  if ($('g_dtlms') && !$('g_dtlms').value) $('g_dtlms').value = lastGpsMeta.dtlms || '';
+  if ($('g_feeder') && !$('g_feeder').value) $('g_feeder').value = lastGpsMeta.feeder || '';
+  if ($('g_dlms_type') && lastGpsMeta.dlmsType) $('g_dlms_type').value = lastGpsMeta.dlmsType;
+}
+
+function togglePass() {
+  const inp = $('loginPass');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+// Login & Access Management
+function initAuth() {
+  if (user) {
+    $('loginScreen').classList.add('hidden');
+    $('appScreen').classList.remove('hidden');
+    const isCompOnly = user.access === 'complaints';
+    $('userLabel').textContent = `${user.name} • ${user.role}${isCompOnly ? ' (Complaints Only)' : ''}`;
+    if ($('c_reg_by') && !$('c_reg_by').value) $('c_reg_by').value = user.name;
+
+    // Show/hide tabs based on password used
+    document.querySelectorAll('#navTabs button').forEach(b => {
+      if (isCompOnly) {
+        b.classList.toggle('hidden', b.dataset.p !== 'comp');
+      } else {
+        b.classList.remove('hidden');
+      }
+    });
+
+    refreshAll();
+    if (isCompOnly) {
+      showPage('comp');
+    } else {
+      showPage('dash');
+    }
+  } else {
+    $('loginScreen').classList.remove('hidden');
+    $('appScreen').classList.add('hidden');
+  }
+}
+
+function doLogin(e) {
+  if (e) e.preventDefault();
+  const name = $('loginName').value.trim();
+  const pass = $('loginPass').value.trim();
+  const err = $('loginError');
+  if (!name) {
+    err.textContent = 'ದಯವಿಟ್ಟು ಬಳಕೆದಾರರ ಹೆಸರು ನಮೂದಿಸಿ.';
+    return;
+  }
+  let access = '';
+  if (pass === 'Gescom@456') {
+    access = 'complaints';
+  } else if (pass === 'Gescom@321') {
+    access = 'all';
+  } else {
+    err.textContent = '❌ ತಪ್ಪಾದ ಪಾಸ್‌ವರ್ಡ್! ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+    return;
+  }
+  err.textContent = '';
+  const role = $('loginRole').value;
+  user = { name, role, access };
+  write('user', user);
+  applyLastGpsMeta();
+  initAuth();
+}
+
+function doLogout() {
+  user = null;
+  localStorage.removeItem('d1_user');
+  $('loginPass').value = '';
+  initAuth();
+}
+
+// Navigation
+function showPage(id) {
+  if (user && user.access === 'complaints' && id !== 'comp') id = 'comp';
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  $(id).classList.add('active');
+  document.querySelectorAll('#navTabs button').forEach(b => b.classList.toggle('active', b.dataset.p === id));
+  window.scrollTo(0, 0);
+}
+
+function logAct(rr, type) {
+  activity.unshift({ time: new Date().toLocaleString('en-IN'), rr, type, user: user ? user.name : 'STAFF' });
+  activity = activity.slice(0, 50);
+  write('activity', activity);
+}
+
+// CSV Parsing & Import
+function parseCSV(t) {
+  const rows = []; let row = [], v = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i+1] === '"') { v += '"'; i++; } else q = false; } else v += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(v); v = ''; }
+    else if (c === '\n') { row.push(v); rows.push(row); row = []; v = ''; }
+    else if (c !== '\r') v += c;
+  }
+  if (v || row.length) { row.push(v); rows.push(row); }
+  return rows;
+}
+
+async function importCSV() {
+  const f = $('csvFile').files[0];
+  if (!f) { alert('ಮೊದಲು Excel (.xlsx/.xls) ಅಥವಾ CSV ಫೈಲ್ ಆಯ್ಕೆ ಮಾಡಿ'); return; }
+  const ext = (f.name || '').split('.').pop().toLowerCase();
+  let rows = [];
+  if (ext === 'xlsx' || ext === 'xls') {
+    if (typeof XLSX === 'undefined') {
+      alert('Excel ಓದುವ ಲೈಬ್ರರಿ ಲೋಡ್ ಆಗಿಲ್ಲ. ದಯವಿಟ್ಟು ಇಂಟರ್ನೆಟ್ ಕನೆಕ್ಷನ್ ಪರಿಶೀಲಿಸಿ ಅಥವಾ CSV ಫೈಲ್ ಬಳಸಿ.');
+      return;
+    }
+    const buf = await f.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    const firstSheet = wb.SheetNames[0];
+    const ws = wb.Sheets[firstSheet];
+    rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+  } else {
+    rows = parseCSV((await f.text()).replace(/^\uFEFF/, ''));
+  }
+  const h = (rows.shift() || []).map(x => x.toLowerCase().replace(/[^a-z0-9]/g, ''));
+  const idx = (...names) => h.findIndex(x => names.includes(x));
+  const r = idx('rrno', 'rr', 'rrnumber');
+  const a = idx('accid', 'accountid', 'acid');
+  const n = idx('name', 'consumername');
+  if (r < 0 || a < 0 || n < 0) {
+    alert('Header ಸರಿ ಇಲ್ಲ! ದಯವಿಟ್ಟು RR NO, ACC ID, NAME ಕಾಲಂಗಳು ಇರುವ Excel/CSV ಫೈಲ್ ಆಯ್ಕೆ ಮಾಡಿ.');
+    return;
+  }
+  const cSl = idx('slno', 'sl');
+  const cTr = idx('tr', 'tariff');
+  const cAd1 = idx('ad1', 'address', 'addr');
+  const cSt = idx('status');
+  const cMr = idx('mr', 'mrcode');
+  const cBd = idx('bd');
+  const cMob = idx('mobile', 'mobileno', 'phone');
+  const cArr = idx('arrears');
+  const cDem = idx('demand');
+  const cCol = idx('collection');
+  const cLpd = idx('lastpaymentdate', 'lastpaydate', 'lpd');
+  const cRev = idx('revbalance', 'balance');
+
+  const g = (row, i) => (i >= 0 && row[i] !== undefined) ? String(row[i]).trim() : '';
+
+  customers = rows.filter(x => x[r] && String(x[r]).trim()).map(x => ({
+    sl: g(x, cSl),
+    tr: g(x, cTr),
+    aid: g(x, a),
+    rr: g(x, r),
+    name: g(x, n),
+    ad1: g(x, cAd1),
+    status: g(x, cSt),
+    mr: g(x, cMr),
+    bd: g(x, cBd),
+    mob: g(x, cMob),
+    arrears: g(x, cArr),
+    demand: g(x, cDem),
+    collection: g(x, cCol),
+    lpd: g(x, cLpd),
+    rev: g(x, cRev)
+  }));
+  if (write('customers', customers)) {
+    alert(customers.length + ' updated ಗ್ರಾಹಕರು ಯಶಸ್ವಿಯಾಗಿ ಲೋಡ್ ಆಗಿದ್ದಾರೆ!');
+    refreshAll();
+  }
+}
+
+function findCustByRR(rr) {
+  const key = String(rr || '').trim().toLowerCase();
+  return customers.find(c => String(c.rr || '').trim().toLowerCase() === key);
+}
+
+function searchCustomers(inputId, resId, target) {
+  const q = $(inputId).value.trim().toLowerCase();
+  const res = $(resId);
+  if (q.length < 2) { res.classList.add('hidden'); return; }
+  const matches = customers.filter(c =>
+    [c.rr, c.aid, c.name, c.mob, c.mr, c.ad1].join(' ').toLowerCase().includes(q)
+  ).slice(0, 12);
+  if (!matches.length) {
+    res.innerHTML = '<div class="search-item muted">ಯಾವುದೇ ಗ್ರಾಹಕರು ಸಿಗಲಿಲ್ಲ</div>';
+  } else {
+    res.innerHTML = matches.map(c => `
+      <div class="search-item" onclick="pickFor('${target}','${esc(c.rr).replace(/'/g,"\\'")}')">
+        <div>
+          <b>${esc(c.rr)}</b> — ${esc(c.name)}
+          <br><small class="muted">ID: ${esc(c.aid)}${c.mob ? ' • ' + esc(c.mob) : ''}${c.mr ? ' • MR: ' + esc(c.mr) : ''}</small>
+        </div>
+        <span class="badge ${target==='gps' ? (gps[c.rr] ? 'badge-ok' : 'badge-pending') : 'badge-ok'}">${target==='gps' ? (gps[c.rr] ? '✅ ಆಗಿದೆ' : 'ಬಾಕಿ') : (c.rev ? '₹'+esc(c.rev) : 'Select')}</span>
+      </div>`).join('');
+  }
+  res.classList.remove('hidden');
+}
+
+function searchForGPS() {
+  searchCustomers('gpsSearch', 'gpsSearchRes', 'gps');
+}
+
+function formatCustInfo(c) {
+  const ad1Short = c.ad1 ? String(c.ad1).trim().slice(0, 20) : '-';
+  const items = [
+    ['TR', c.tr || '-'],
+    ['ACC ID', c.aid || '-'],
+    ['RR NO', c.rr || '-'],
+    ['NAME', c.name || '-'],
+    ['AD1', ad1Short],
+    ['STATUS', c.status || '-'],
+    ['MR', c.mr || '-'],
+    ['BD', c.bd || '-'],
+    ['MOBILE', c.mob || '-'],
+    ['ARREARS', c.arrears !== '' ? '₹' + c.arrears : '-'],
+    ['DEMAND', c.demand !== '' ? '₹' + c.demand : '-'],
+    ['COLLECTION', c.collection !== '' ? '₹' + c.collection : '-'],
+    ['LAST PAY DATE', c.lpd || '-'],
+    ['REV BALANCE', c.rev !== '' ? '₹' + c.rev : '-']
+  ];
+  return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px 10px;font-size:12px;">` +
+    items.map(([k, v]) => `<div><span style="color:#475569;font-size:10px;font-weight:700;display:block;">${esc(k)}</span><b style="color:#0f172a;word-break:break-word;">${esc(v)}</b></div>`).join('') +
+    `</div>`;
+}
+
+function pickFor(target, rr) {
+  const c = findCustByRR(rr);
+  if (!c) return;
+  if (target === 'gps') {
+    pickCustomer(c.rr, c.aid, c.name, c.mob);
+  } else if (target === 'paid') {
+    $('p_rr').value = c.rr;
+    $('p_aid').value = c.aid;
+    $('p_name').value = c.name;
+    $('p_info_box').innerHTML = formatCustInfo(c);
+    $('p_info_box').classList.remove('hidden');
+    $('paidSearchRes').classList.add('hidden');
+    $('paidSearch').value = '';
+    showPage('paid');
+  } else if (target === 'disc') {
+    $('d_rr').value = c.rr;
+    $('d_aid').value = c.aid;
+    $('d_name').value = c.name;
+    if (c.mob) $('d_mob').value = c.mob;
+    const bal = parseFloat(c.rev);
+    const arr = parseFloat(c.arrears);
+    if (!isNaN(bal) && bal !== 0) $('d_arrears').value = c.rev;
+    else if (!isNaN(arr) && arr !== 0) $('d_arrears').value = c.arrears;
+    $('d_info_box').innerHTML = formatCustInfo(c);
+    $('d_info_box').classList.remove('hidden');
+    $('discSearchRes').classList.add('hidden');
+    $('discSearch').value = '';
+    showPage('disc');
+  } else if (target === 'comp') {
+    $('c_rr').value = c.rr;
+    $('c_aid').value = c.aid;
+    $('c_name').value = c.name;
+    if (c.mob) $('c_mob').value = c.mob;
+    if (c.ad1 && !$('c_area').value) $('c_area').value = c.ad1;
+    $('c_info_box').innerHTML = formatCustInfo(c);
+    $('c_info_box').classList.remove('hidden');
+    $('compSearchRes').classList.add('hidden');
+    $('compSearch').value = '';
+    showPage('comp');
+  }
+}
+
+function pickCustomer(rr, aid, name, mob) {
+  stopGPS();
+  const c = findCustByRR(rr);
+  const old = gps[rr];
+  $('g_rr').value = rr;
+  $('g_aid').value = aid || c?.aid || '';
+  $('g_name').value = name || c?.name || '';
+  $('g_mob').value = old?.mob || mob || c?.mob || '';
+  $('g_pole').value = old?.pole || '';
+  $('g_dlms_type').value = old?.dlmsType || lastGpsMeta.dlmsType || 'DLMS';
+  $('g_dtc').value = old?.dtc || lastGpsMeta.dtc || '';
+  $('g_dtlms').value = old?.dtlms || lastGpsMeta.dtlms || '';
+  $('g_feeder').value = old?.feeder || lastGpsMeta.feeder || '';
+  $('g_remarks').value = old?.remarks || '';
+  if ($('g_info_box')) { if (c) { $('g_info_box').innerHTML = formatCustInfo(c); $('g_info_box').classList.remove('hidden'); } else { $('g_info_box').classList.add('hidden'); } }
+  $('g_gps').value = old?.gps || '';
+  bestAcc = old?.acc ?? null;
+  $('gpsStatus').textContent = old ? `ಈಗಾಗಲೇ ಟ್ಯಾಗ್ ಆಗಿದೆ (±${old.acc} ಮೀ.)` : '';
+  $('gpsSearchRes').classList.add('hidden');
+  $('gpsSearch').value = '';
+  showPage('gps');
+}
+
+$('g_rr').onchange = () => {
+  stopGPS(); $('g_gps').value = ''; bestAcc = null; $('gpsStatus').textContent = '';
+  const c = findCustByRR($('g_rr').value);
+  if (c) {
+    if (!$('g_aid').value) $('g_aid').value = c.aid;
+    if (!$('g_name').value) $('g_name').value = c.name;
+    if (!$('g_mob').value && c.mob) $('g_mob').value = c.mob;
+  }
+};
+$('p_rr').onchange = () => {
+  const c = findCustByRR($('p_rr').value);
+  if (c) pickFor('paid', c.rr);
+};
+$('d_rr').onchange = () => {
+  const c = findCustByRR($('d_rr').value);
+  if (c) pickFor('disc', c.rr);
+};
+$('c_rr').onchange = () => {
+  const c = findCustByRR($('c_rr').value);
+  if (c) pickFor('comp', c.rr);
+};
+
+// Accurate GPS Tracking
+function stopGPS() {
+  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  clearTimeout(gpsTimer);
+  watchId = null;
+}
+function getAccurateGPS() {
+  stopGPS();
+  $('g_gps').value = '';
+  bestAcc = null;
+  if (!navigator.geolocation) { $('gpsStatus').textContent = '❌ GPS ಸೌಲಭ್ಯ ಲಭ್ಯವಿಲ್ಲ'; return; }
+  $('gpsStatus').textContent = '⏳ ನಿಖರ GPS ಹುಡುಕುತ್ತಿದೆ...';
+  const finish = () => {
+    stopGPS();
+    $('gpsStatus').textContent = bestAcc === null ? '❌ GPS ಸಿಗಲಿಲ್ಲ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ' : `✅ GPS ಸಿಕ್ಕಿದೆ (ನಿಖರತೆ ±${bestAcc} ಮೀ.)`;
+  };
+  gpsTimer = setTimeout(finish, 60000);
+  watchId = navigator.geolocation.watchPosition(p => {
+    const a = Math.round(p.coords.accuracy);
+    if (bestAcc !== null && a >= bestAcc) return;
+    bestAcc = a;
+    $('g_gps').value = p.coords.latitude.toFixed(6) + ', ' + p.coords.longitude.toFixed(6);
+    $('gpsStatus').textContent = `⏳ ಉತ್ತಮ ಸಿಗ್ನಲ್ ಹುಡುಕುತ್ತಿದೆ (±${a} ಮೀ.)...`;
+    if (a <= 20) finish();
+  }, e => {
+    if (e.code === 1) { stopGPS(); $('gpsStatus').textContent = '❌ Location ಅನುಮತಿ Allow ಮಾಡಿ'; }
+  }, { enableHighAccuracy: true, maximumAge: 0 });
+}
+
+function getCompGPS() {
+  if (!navigator.geolocation) { $('compGpsStatus').textContent = '❌ GPS ಸೌಲಭ್ಯ ಲಭ್ಯವಿಲ್ಲ'; return; }
+  $('compGpsStatus').textContent = '⏳ GPS ಹುಡುಕುತ್ತಿದೆ...';
+  navigator.geolocation.getCurrentPosition(p => {
+    $('c_gps').value = p.coords.latitude.toFixed(6) + ', ' + p.coords.longitude.toFixed(6);
+    $('compGpsStatus').textContent = `✅ GPS ಸಿಕ್ಕಿದೆ (±${Math.round(p.coords.accuracy)} ಮೀ.)`;
+  }, () => {
+    $('compGpsStatus').textContent = '❌ GPS ಸಿಗಲಿಲ್ಲ. Location On ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+  }, { enableHighAccuracy: true, timeout: 15000 });
+}
+
+// Form Submissions
+$('gpsForm').onsubmit = e => {
+  e.preventDefault();
+  if (!$('g_gps').value) { alert('ಮೊದಲು GPS ಪಡೆಯಿರಿ!'); return; }
+  stopGPS();
+  const rr = $('g_rr').value.trim();
+  gps[rr] = {
+    rr, aid: $('g_aid').value.trim(), name: $('g_name').value.trim(),
+    mob: $('g_mob').value.trim(),
+    pole: $('g_pole').value.trim(),
+    dlmsType: $('g_dlms_type').value,
+    dtc: $('g_dtc').value.trim(),
+    dtlms: $('g_dtlms').value.trim(),
+    feeder: $('g_feeder').value.trim(),
+    remarks: $('g_remarks').value.trim(),
+    gps: $('g_gps').value.trim(), acc: bestAcc,
+    time: new Date().toLocaleString('en-IN'), user: user?.name || ''
+  };
+  lastGpsMeta = {
+    dtc: $('g_dtc').value.trim(),
+    dtlms: $('g_dtlms').value.trim(),
+    feeder: $('g_feeder').value.trim(),
+    dlmsType: $('g_dlms_type').value
+  };
+  write('last_gps_meta', lastGpsMeta);
+  if (write('gps', gps)) {
+    logAct(rr, 'GPS Tagging');
+    e.target.reset();
+    $('g_dtc').value = lastGpsMeta.dtc;
+    $('g_dtlms').value = lastGpsMeta.dtlms;
+    $('g_feeder').value = lastGpsMeta.feeder;
+    $('g_dlms_type').value = lastGpsMeta.dlmsType;
+    bestAcc = null;
+    if ($('g_info_box')) $('g_info_box').classList.add('hidden');
+    $('gpsStatus').textContent = '✅ Saved ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ! (DTC / DTLMS / Feeder ಹಾಗೆಯೇ ಉಳಿಸಲಾಗಿದೆ)';
+    refreshAll();
+  }
+};
+
+$('paidForm').onsubmit = e => {
+  e.preventDefault();
+  const item = {
+    rr: $('p_rr').value.trim(), aid: $('p_aid').value.trim(), name: $('p_name').value.trim(),
+    amt: Number($('p_amt').value), rec: $('p_rec').value.trim(), date: $('p_date').value,
+    note: $('p_note').value.trim(), user: user?.name || ''
+  };
+  if (editPaidIdx !== null && paid[editPaidIdx]) {
+    paid[editPaidIdx] = item;
+    editPaidIdx = null;
+  } else {
+    paid.push(item);
+  }
+  if (write('paid', paid)) {
+    logAct(item.rr, 'Paid Entry');
+    e.target.reset();
+    $('p_date').value = new Date().toISOString().slice(0, 10);
+    $('p_info_box').classList.add('hidden');
+    alert('✅ Paid Entry SAVED!');
+    refreshAll();
+  }
+};
+
+$('discForm').onsubmit = e => {
+  e.preventDefault();
+  const item = {
+    rr: $('d_rr').value.trim(), aid: $('d_aid').value.trim(), name: $('d_name').value.trim(),
+    mob: $('d_mob').value.trim(),
+    meterSl: $('d_meter_sl').value.trim(),
+    fr: $('d_fr').value.trim(),
+    arrears: $('d_arrears').value.trim(),
+    date: $('d_date').value, status: $('d_status').value, note: $('d_note').value.trim(),
+    user: user?.name || ''
+  };
+  if (editDiscIdx !== null && disc[editDiscIdx]) {
+    disc[editDiscIdx] = item;
+    editDiscIdx = null;
+  } else {
+    disc.push(item);
+  }
+  if (write('disc', disc)) {
+    logAct(item.rr, 'Disconnection');
+    e.target.reset();
+    $('d_date').value = new Date().toISOString().slice(0, 10);
+    $('d_info_box').classList.add('hidden');
+    alert('✅ Disconnection Entry Saved!');
+    refreshAll();
+  }
+};
+
+$('compForm').onsubmit = e => {
+  e.preventDefault();
+  const item = {
+    docket: $('c_docket').value.trim(),
+    type: $('c_type').value,
+    rr: $('c_rr').value.trim(),
+    aid: $('c_aid').value.trim(),
+    name: $('c_name').value.trim(),
+    mob: $('c_mob').value.trim(),
+    area: $('c_area').value.trim(),
+    date: $('c_date').value,
+    regBy: $('c_reg_by').value.trim() || (user ? user.name : ''),
+    attendedBy: $('c_by').value.trim(),
+    status: $('c_status').value,
+    gps: $('c_gps').value.trim(),
+    note: $('c_note').value.trim(),
+    user: user?.name || '',
+    time: new Date().toLocaleString('en-IN')
+  };
+  if (editCompIdx !== null && comp[editCompIdx]) {
+    comp[editCompIdx] = item;
+    editCompIdx = null;
+    logAct(item.rr || item.docket || '-', 'Complaint Updated: ' + item.status);
+  } else {
+    comp.push(item);
+    logAct(item.rr || item.docket || '-', 'Complaint Reg: ' + item.type);
+  }
+  if (write('comp', comp)) {
+    e.target.reset();
+    $('c_date').value = new Date().toISOString().slice(0, 10);
+    if (user) $('c_reg_by').value = user.name;
+    $('c_status').value = 'Pending / ಬಾಕಿ';
+    $('c_info_box').classList.add('hidden');
+    $('compGpsStatus').textContent = '';
+    alert('✅ Complaint ದಾಖಲೆ ಉಳಿಸಲಾಗಿದೆ!');
+    refreshAll();
+  }
+};
+
+// Render UI
+function renderCustomers() {
+  const q = ($('custSearch').value || '').toLowerCase();
+  $('csvInfo').textContent = `ಒಟ್ಟು ಲೋಡ್ ಆದ ಗ್ರಾಹಕರು: ${customers.length}`;
+  const list = customers.filter(c => [c.rr, c.aid, c.name, c.mob, c.mr, c.ad1].join(' ').toLowerCase().includes(q)).slice(0, 150);
+  $('custTable').innerHTML = list.map(c => {
+    const rrEsc = esc(c.rr).replace(/'/g, "\\'");
+    return `
+    <tr>
+      <td><b>${esc(c.rr)}</b></td>
+      <td>${esc(c.aid)}</td>
+      <td>${esc(c.name)}</td>
+      <td>${esc(c.mob || '-')}</td>
+      <td>${esc(c.mr || '-')}</td>
+      <td>${c.rev ? '₹' + esc(c.rev) : (c.arrears ? '₹' + esc(c.arrears) : '-')}</td>
+      <td>${esc(c.status || '-')}</td>
+      <td><span class="badge ${gps[c.rr] ? 'badge-ok' : 'badge-pending'}">${gps[c.rr] ? 'ಪೂರ್ಣ' : 'ಬಾಕಿ'}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="pickFor('gps','${rrEsc}')">GPS</button>
+        <button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="pickFor('paid','${rrEsc}')">₹</button>
+        <button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="pickFor('disc','${rrEsc}')">⚡</button>
+        <button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="pickFor('comp','${rrEsc}')">🛠</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="9" class="muted">ಯಾವುದೇ ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
+}
+
+function isSolvedStatus(st) {
+  return String(st || '').toLowerCase().includes('attended') || String(st || '').includes('ಸರಿಪಡಿಸಲಾಗಿದೆ');
+}
+
+function refreshAll() {
+  const gpsArr = Object.values(gps).reverse();
+  const compReg = comp.length;
+  const compSolved = comp.filter(c => isSolvedStatus(c.status)).length;
+  const compPend = compReg - compSolved;
+
+  $('s_cust').textContent = customers.length;
+  $('s_gps').textContent = gpsArr.length;
+  $('s_paid').textContent = paid.length;
+  $('s_disc').textContent = disc.length;
+  if ($('s_comp_reg')) $('s_comp_reg').textContent = compReg;
+  if ($('s_comp_solved')) $('s_comp_solved').textContent = compSolved;
+  if ($('s_comp_pend')) $('s_comp_pend').textContent = compPend;
+  if ($('s_comp_reg_2')) $('s_comp_reg_2').textContent = compReg;
+  if ($('s_comp_solved_2')) $('s_comp_solved_2').textContent = compSolved;
+  if ($('s_comp_pend_2')) $('s_comp_pend_2').textContent = compPend;
+
+  $('recentTable').innerHTML = activity.slice(0, 8).map(a =>
+    `<tr><td>${esc(a.time)}</td><td><b>${esc(a.rr)}</b></td><td>${esc(a.type)}</td><td>${esc(a.user)}</td></tr>`
+  ).join('') || '<tr><td colspan="4" class="muted">ಇನ್ನೂ ಯಾವುದೇ ಚಟುವಟಿಕೆಗಳಿಲ್ಲ</td></tr>';
+
+  $('gpsTable').innerHTML = gpsArr.slice(0, 20).map(g => {
+    const rrEsc = esc(g.rr).replace(/'/g, "\\'");
+    return `<tr><td><b>${esc(g.rr)}</b></td><td>${esc(g.name)}</td><td>${esc(g.mob || '-')}</td><td>${esc(g.dlmsType || '-')}</td><td>${esc(g.pole)}</td><td>${esc(g.gps)}</td><td>${esc(g.remarks || '-')}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="editGps('${rrEsc}')">✏️</button> <button class="btn-danger" style="padding:5px 7px;font-size:11px" onclick="deleteGps('${rrEsc}')">🗑</button></td></tr>`;
+  }).join('') || '<tr><td colspan="8" class="muted">ಇನ್ನೂ ಯಾವುದೇ GPS ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
+
+  $('paidTable').innerHTML = paid.map((p, i) => ({ p, i })).reverse().slice(0, 20).map(({ p, i }) =>
+    `<tr><td>${esc(p.date)}</td><td><b>${esc(p.rr)}</b></td><td>${esc(p.name)}</td><td>₹${p.amt}</td><td>${esc(p.rec)}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="editPaid(${i})">✏️</button> <button class="btn-danger" style="padding:5px 7px;font-size:11px" onclick="deletePaid(${i})">🗑</button></td></tr>`
+  ).join('') || '<tr><td colspan="6" class="muted">ಇನ್ನೂ ಯಾವುದೇ ಪಾವತಿ ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
+
+  $('discTable').innerHTML = disc.map((d, i) => ({ d, i })).reverse().slice(0, 20).map(({ d, i }) =>
+    `<tr><td>${esc(d.date)}</td><td><b>${esc(d.rr)}</b></td><td>${esc(d.name)}</td><td>${esc(d.mob || '-')}</td><td>${esc(d.meterSl || '-')}</td><td>${esc(d.fr || '-')}</td><td>${d.arrears ? '₹' + esc(d.arrears) : '-'}</td><td>${esc(d.status)}</td><td>${esc(d.note || '-')}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="editDisc(${i})">✏️</button> <button class="btn-danger" style="padding:5px 7px;font-size:11px" onclick="deleteDisc(${i})">🗑</button></td></tr>`
+  ).join('') || '<tr><td colspan="10" class="muted">ಇನ್ನೂ ಯಾವುದೇ Disconnection ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
+
+  if ($('compTable')) {
+    $('compTable').innerHTML = comp.map((c, i) => ({ c, i })).reverse().slice(0, 30).map(({ c, i }) => {
+      const solved = isSolvedStatus(c.status);
+      return `<tr><td>${esc(c.date)}</td><td>${esc(c.docket || '-')}</td><td><b>${esc(c.type)}</b></td><td>${esc(c.rr || '-')}</td><td>${esc(c.name || '-')}</td><td>${esc(c.mob || '-')}</td><td>${esc(c.regBy || c.user || '-')}</td><td>${esc(c.attendedBy || '-')}</td><td><span class="badge ${solved ? 'badge-ok' : 'badge-pending'}">${esc(c.status)}</span></td><td>${esc(c.note || '-')}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="editComp(${i})" title="Attend / Edit">✏️</button> <button class="btn-danger" style="padding:5px 7px;font-size:11px" onclick="deleteComp(${i})">🗑</button></td></tr>`;
+    }).join('') || '<tr><td colspan="11" class="muted">ಇನ್ನೂ ಯಾವುದೇ Complaint ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
+  }
+
+  renderCustomers();
+}
+
+// Edit & Delete Functions
+function editGps(rr) {
+  const g = gps[rr];
+  if (!g) return;
+  pickCustomer(g.rr, g.aid, g.name, g.mob);
+  $('gpsForm').scrollIntoView({ behavior: 'smooth' });
+}
+function deleteGps(rr) {
+  if (!confirm(rr + ' GPS ದಾಖಲೆಯನ್ನು ಅಳಿಸಬೇಕೇ?')) return;
+  delete gps[rr];
+  if (write('gps', gps)) refreshAll();
+}
+function editPaid(idx) {
+  const p = paid[idx];
+  if (!p) return;
+  editPaidIdx = idx;
+  $('p_rr').value = p.rr || '';
+  $('p_aid').value = p.aid || '';
+  $('p_name').value = p.name || '';
+  $('p_amt').value = p.amt ?? '';
+  $('p_rec').value = p.rec || '';
+  $('p_date').value = p.date || '';
+  $('p_note').value = p.note || '';
+  showPage('paid');
+  $('paidForm').scrollIntoView({ behavior: 'smooth' });
+}
+function deletePaid(idx) {
+  const p = paid[idx];
+  if (!p || !confirm((p.rr || '') + ' Paid Entry ಅಳಿಸಬೇಕೇ?')) return;
+  paid.splice(idx, 1);
+  if (editPaidIdx === idx) editPaidIdx = null;
+  if (write('paid', paid)) refreshAll();
+}
+function editDisc(idx) {
+  const d = disc[idx];
+  if (!d) return;
+  editDiscIdx = idx;
+  $('d_rr').value = d.rr || '';
+  $('d_aid').value = d.aid || '';
+  $('d_name').value = d.name || '';
+  $('d_mob').value = d.mob || '';
+  $('d_meter_sl').value = d.meterSl || '';
+  $('d_fr').value = d.fr || '';
+  $('d_arrears').value = d.arrears || '';
+  $('d_date').value = d.date || '';
+  $('d_status').value = d.status || 'Diss_connected';
+  $('d_note').value = d.note || '';
+  showPage('disc');
+  $('discForm').scrollIntoView({ behavior: 'smooth' });
+}
+function deleteDisc(idx) {
+  const d = disc[idx];
+  if (!d || !confirm((d.rr || '') + ' Disconnection Entry ಅಳಿಸಬೇಕೇ?')) return;
+  disc.splice(idx, 1);
+  if (editDiscIdx === idx) editDiscIdx = null;
+  if (write('disc', disc)) refreshAll();
+}
+function editComp(idx) {
+  const c = comp[idx];
+  if (!c) return;
+  editCompIdx = idx;
+  $('c_docket').value = c.docket || '';
+  $('c_type').value = c.type || '';
+  $('c_rr').value = c.rr || '';
+  $('c_aid').value = c.aid || '';
+  $('c_name').value = c.name || '';
+  $('c_mob').value = c.mob || '';
+  $('c_area').value = c.area || '';
+  $('c_date').value = c.date || '';
+  $('c_reg_by').value = c.regBy || c.user || '';
+  $('c_by').value = c.attendedBy || (user && user.role === 'ಲೈನ್‌ಮನ್' ? user.name : '');
+  $('c_status').value = c.status || 'Pending / ಬಾಕಿ';
+  $('c_gps').value = c.gps || '';
+  $('c_note').value = c.note || '';
+  showPage('comp');
+  $('compForm').scrollIntoView({ behavior: 'smooth' });
+}
+function deleteComp(idx) {
+  const c = comp[idx];
+  if (!c || !confirm((c.docket || c.rr || '') + ' Complaint ದಾಖಲೆಯನ್ನು ಅಳಿಸಬೇಕೇ?')) return;
+  comp.splice(idx, 1);
+  if (editCompIdx === idx) editCompIdx = null;
+  if (write('comp', comp)) refreshAll();
+}
+
+// Exports
+function downloadFile(name, content, type = 'text/csv') {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + content], { type }));
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function exportGPS() {
+  const head = 'RR_No,Account_ID,Name,Mobile_No,Pole_No,DLMS_Type,DTC_Name,DTLMS_Code,Feeder,Remarks,GPS,Accuracy_m,Time,Staff';
+  const rows = Object.values(gps).map(t => [t.rr,t.aid,t.name,t.mob,t.pole,t.dlmsType,t.dtc,t.dtlms,t.feeder,t.remarks,t.gps,t.acc,t.time,t.user].map(csvEsc).join(','));
+  downloadFile('D1_GPS_Tagging_' + new Date().toISOString().slice(0,10) + '.csv', [head, ...rows].join('\n'));
+}
+function exportPaid() {
+  const head = 'Date,RR_No,Account_ID,Name,Amount,Receipt_No,Note,Staff';
+  const rows = paid.map(t => [t.date,t.rr,t.aid,t.name,t.amt,t.rec,t.note,t.user].map(csvEsc).join(','));
+  downloadFile('D1_Paid_Entries_' + new Date().toISOString().slice(0,10) + '.csv', [head, ...rows].join('\n'));
+}
+function exportDisc() {
+  const head = 'Date,RR_No,Account_ID,Name,Mobile_No,Meter_SL_No,Final_Reading_FR,Arrears_Amount,Status,Remarks,Staff';
+  const rows = disc.map(t => [t.date,t.rr,t.aid,t.name,t.mob,t.meterSl,t.fr,t.arrears,t.status,t.note,t.user].map(csvEsc).join(','));
+  downloadFile('D1_Disconnection_' + new Date().toISOString().slice(0,10) + '.csv', [head, ...rows].join('\n'));
+}
+function exportComp() {
+  const head = 'Date,Docket_No,Complaint_Type,RR_No,Account_ID,Name,Mobile_No,Area_Feeder,Registered_By_JE,Attended_By_Lineman,Status,GPS,Remarks,Time,Staff';
+  const rows = comp.map(t => [t.date,t.docket,t.type,t.rr,t.aid,t.name,t.mob,t.area,t.regBy||t.user,t.attendedBy,t.status,t.gps,t.note,t.time,t.user].map(csvEsc).join(','));
+  downloadFile('D1_Complaints_' + new Date().toISOString().slice(0,10) + '.csv', [head, ...rows].join('\n'));
+}
+function exportFullBackup() {
+  const data = { customers, gps, paid, disc, comp, activity, exportedAt: new Date().toISOString() };
+  downloadFile('GESCOM_D1_Backup_' + new Date().toISOString().slice(0,10) + '.json', JSON.stringify(data, null, 2), 'application/json');
+}
+
+// Init
+$('p_date').value = new Date().toISOString().slice(0, 10);
+$('d_date').value = new Date().toISOString().slice(0, 10);
+$('c_date').value = new Date().toISOString().slice(0, 10);
+initAuth();
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
