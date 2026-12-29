@@ -51,7 +51,7 @@
 
   /* Stats & Quick Actions */
   .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-  @media(min-width: 600px) { .stats { grid-template-columns: repeat(5, 1fr); } }
+  @media(min-width: 600px) { .stats { grid-template-columns: repeat(4, 1fr); } }
   .stat { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 14px; text-align: center; }
   .stat .num { font-size: 24px; font-weight: 800; color: var(--navy); margin: 4px 0; }
   .stat .lbl { font-size: 12px; color: var(--muted); }
@@ -81,9 +81,10 @@
   .search-item { padding: 10px; border-bottom: 1px solid var(--line); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
   .search-item:hover { background: #f1f5f9; }
   .search-item:last-child { border-bottom: 0; }
-  .badge { font-size: 11px; padding: 3px 8px; border-radius: 12px; font-weight: 700; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 12px; font-weight: 700; display: inline-block; }
   .badge-ok { background: #dcfce7; color: #166534; }
   .badge-pending { background: #fef3c7; color: #92400e; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
 
   /* Tables */
   .table-wrap { overflow-x: auto; }
@@ -111,7 +112,7 @@
       <select id="loginRole">
         <option value="Admin">Admin</option>
         <option value="ಮೇಲ್ವಿಚಾರಕ">ಮೇಲ್ವಿಚಾರಕ</option>
-        <option value="ಶಾಖಾಧಿಕಾರಿ">ಶಾಖಾಧಿಕಾರಿ</option>
+        <option value="ಶಾಖಾಧಿಕಾರಿ">ಶಾಖಾಧಿಕಾರಿ (JE)</option>
         <option value="ಲೈನ್‌ಮನ್">ಲೈನ್‌ಮನ್</option>
         <option value="ಮೀಟರ್ ರೀಡರ್">ಮೀಟರ್ ರೀಡರ್</option>
       </select>
@@ -158,7 +159,24 @@
         <div class="stat"><div class="lbl">GPS ಟ್ಯಾಗಿಂಗ್</div><div class="num" id="s_gps" style="color:var(--blue)">0</div></div>
         <div class="stat"><div class="lbl">Paid Entries</div><div class="num" id="s_paid" style="color:var(--green)">0</div></div>
         <div class="stat"><div class="lbl">Disconnections</div><div class="num" id="s_disc" style="color:var(--red)">0</div></div>
-        <div class="stat"><div class="lbl">Complaints</div><div class="num" id="s_comp" style="color:var(--orange)">0</div></div>
+      </div>
+
+      <div class="card" style="border-left: 4px solid var(--orange);">
+        <h3>🛠 Complaints Summary (ದೂರುಗಳ ಸಾರಾಂಶ)</h3>
+        <div class="stats" style="margin-bottom:0; grid-template-columns: repeat(3, 1fr);">
+          <div class="stat" style="background:#fff7ed; border-color:#fed7aa;">
+            <div class="lbl">Registered (ನೋಂದಾಯಿತ)</div>
+            <div class="num" id="s_comp_reg" style="color:var(--orange)">0</div>
+          </div>
+          <div class="stat" style="background:#f0fdf4; border-color:#bbf7d0;">
+            <div class="lbl">Solved (ಸರಿಪಡಿಸಲಾಗಿದೆ)</div>
+            <div class="num" id="s_comp_solved" style="color:var(--green)">0</div>
+          </div>
+          <div class="stat" style="background:#fef2f2; border-color:#fecaca;">
+            <div class="lbl">Pending (ಬಾಕಿ / ಇತರೆ)</div>
+            <div class="num" id="s_comp_pend" style="color:var(--red)">0</div>
+          </div>
+        </div>
       </div>
 
       <div class="card">
@@ -167,7 +185,7 @@
           <button onclick="showPage('gps')">📍<br>GPS Tagging</button>
           <button onclick="showPage('paid')">₹<br>Paid Entry</button>
           <button onclick="showPage('disc')">⚡<br>Disconnection</button>
-          <button onclick="showPage('comp')">🛠<br>Complaints Attend</button>
+          <button onclick="showPage('comp')">🛠<br>Complaints (JE / LM)</button>
           <button onclick="showPage('customers')">👥<br>ಗ್ರಾಹಕರ ಪಟ್ಟಿ</button>
           <button onclick="showPage('reports')">📥<br>CSV Export</button>
         </div>
@@ -331,7 +349,7 @@
       </div>
     </section>
 
-    <!-- 6. COMPLAINTS ATTEND -->
+    <!-- 6. COMPLAINTS (JE REGISTER + LINEMAN ATTEND) -->
     <section id="comp" class="page">
       <div class="card">
         <h3>🔍 ಗ್ರಾಹಕರನ್ನು ಹುಡುಕಿ (Auto-fill)</h3>
@@ -341,7 +359,7 @@
         <div id="compSearchRes" class="search-results hidden"></div>
       </div>
       <div class="card">
-        <h3>🛠 Complaints Attend Entry</h3>
+        <h3>🛠 Complaint Register (by JE) &amp; Attend (by Lineman)</h3>
         <form id="compForm" class="form-grid">
           <div class="field"><label>Complaint / Docket No</label><input id="c_docket" placeholder="ಉದಾ: CMP12345"></div>
           <div class="field"><label>Complaint Type / ದೂರಿನ ವಿಧ *</label>
@@ -366,18 +384,19 @@
           <div class="field"><label>ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (Mobile No)</label><input id="c_mob" type="tel" maxlength="10" placeholder="10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ"></div>
           <div class="field"><label>Feeder / DTC / Area</label><input id="c_area" placeholder="ಫೀಡರ್ ಅಥವಾ ಏರಿಯಾ ಹೆಸರು"></div>
           <div class="field"><label>ದಿನಾಂಕ *</label><input id="c_date" type="date" required></div>
-          <div class="field"><label>ಸ್ಥಿತಿ / Reply (Status)</label>
+          <div class="field"><label>Registered By (JE / ಸಿಬ್ಬಂದಿ)</label><input id="c_reg_by" placeholder="JE / ನೋಂದಾಯಿಸಿದವರ ಹೆಸರು"></div>
+          <div class="field"><label>Assigned / Attended By (ಲೈನ್‌ಮ್ಯಾನ್)</label><input id="c_by" placeholder="ಲೈನ್‌ಮ್ಯಾನ್ ಹೆಸರು"></div>
+          <div class="field full"><label>ಸ್ಥಿತಿ / Reply (Status)</label>
             <select id="c_status">
+              <option value="Pending / ಬಾಕಿ">Pending (ನೋಂದಾಯಿತ / ಬಾಕಿ)</option>
               <option value="Attended / ಸರಿಪಡಿಸಲಾಗಿದೆ">Attended (ಸರಿಪಡಿಸಲಾಗಿದೆ)</option>
               <option value="Arrears Pending / ಅರಿಯರ್ಸ್ ಬಾಕಿ ಇದೆ">Arrears Pending (ಅರಿಯರ್ಸ್ ಬಾಕಿ ಇದೆ)</option>
               <option value="Not Receiving Call / ಫೋನ್ ರಿಸೀವ್ ಮಾಡುತ್ತಿಲ್ಲ">Not Receiving Call (ಫೋನ್ ರಿಸೀವ್ ಮಾಡುತ್ತಿಲ್ಲ)</option>
               <option value="Not Reachable / ನಾಟ್ ರೀಚಬಲ್">Not Reachable (ನಾಟ್ ರೀಚಬಲ್ ಇದೆ)</option>
               <option value="In Progress / ಪ್ರಗತಿಯಲ್ಲಿದೆ">In Progress (ಪ್ರಗತಿಯಲ್ಲಿದೆ)</option>
-              <option value="Pending / ಬಾಕಿ">Pending (ಬಾಕಿ)</option>
               <option value="Others / ಬೇರೆಯವರ ವಿಷಯ">Others (ಬೇರೆಯವರ ವಿಷಯ / ಇತರೆ)</option>
             </select>
           </div>
-          <div class="field"><label>Attended By (ಸಿಬ್ಬಂದಿ ಹೆಸರು)</label><input id="c_by" placeholder="ಲೈನ್‌ಮ್ಯಾನ್ ಹೆಸರು"></div>
           <div class="field full">
             <label>GPS (Latitude, Longitude)</label>
             <input id="c_gps" readonly placeholder="ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ GPS ಪಡೆಯಿರಿ (ಐಚ್ಛಿಕ)">
@@ -385,14 +404,14 @@
             <span id="compGpsStatus" class="gps-status"></span>
           </div>
           <div class="field full"><label>Materials Used / Remarks (ಟಿಪ್ಪಣಿ)</label><input id="c_note" placeholder="ಬಳಸಿದ ಸಾಮಗ್ರಿ ಅಥವಾ ಟಿಪ್ಪಣಿ ನಮೂದಿಸಿ"></div>
-          <div class="field full"><button type="submit" class="btn-orange">💾 Complaint Save</button></div>
+          <div class="field full"><button type="submit" class="btn-orange">💾 Complaint Save / Update</button></div>
         </form>
       </div>
       <div class="card">
-        <h3>Complaints ದಾಖಲೆಗಳು</h3>
+        <h3>Complaints ದಾಖಲೆಗಳು (Attend ಮಾಡಲು ✏️ ಒತ್ತಿ)</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>ದಿನಾಂಕ</th><th>Docket</th><th>Type</th><th>RR No</th><th>ಹೆಸರು</th><th>Mobile</th><th>ಸ್ಥಿತಿ</th><th>Attended By</th><th>Remarks</th><th>ಆಯ್ಕೆ</th></tr></thead>
+            <thead><tr><th>ದಿನಾಂಕ</th><th>Docket</th><th>Type</th><th>RR No</th><th>ಹೆಸರು</th><th>Mobile</th><th>Registered By</th><th>Lineman</th><th>ಸ್ಥಿತಿ</th><th>Remarks</th><th>ಆಯ್ಕೆ</th></tr></thead>
             <tbody id="compTable"></tbody>
           </table>
         </div>
@@ -456,7 +475,7 @@ function initAuth() {
     $('loginScreen').classList.add('hidden');
     $('appScreen').classList.remove('hidden');
     $('userLabel').textContent = `${user.name} • ${user.role}`;
-    if ($('c_by') && !$('c_by').value) $('c_by').value = user.name;
+    if ($('c_reg_by') && !$('c_reg_by').value) $('c_reg_by').value = user.name;
     refreshAll();
   } else {
     $('loginScreen').classList.remove('hidden');
@@ -862,8 +881,9 @@ $('compForm').onsubmit = e => {
     mob: $('c_mob').value.trim(),
     area: $('c_area').value.trim(),
     date: $('c_date').value,
-    status: $('c_status').value,
+    regBy: $('c_reg_by').value.trim() || (user ? user.name : ''),
     attendedBy: $('c_by').value.trim(),
+    status: $('c_status').value,
     gps: $('c_gps').value.trim(),
     note: $('c_note').value.trim(),
     user: user?.name || '',
@@ -872,14 +892,16 @@ $('compForm').onsubmit = e => {
   if (editCompIdx !== null && comp[editCompIdx]) {
     comp[editCompIdx] = item;
     editCompIdx = null;
+    logAct(item.rr || item.docket || '-', 'Complaint Updated: ' + item.status);
   } else {
     comp.push(item);
+    logAct(item.rr || item.docket || '-', 'Complaint Reg: ' + item.type);
   }
   if (write('comp', comp)) {
-    logAct(item.rr || item.docket || '-', 'Complaint: ' + item.type);
     e.target.reset();
     $('c_date').value = new Date().toISOString().slice(0, 10);
-    if (user) $('c_by').value = user.name;
+    if (user) $('c_reg_by').value = user.name;
+    $('c_status').value = 'Pending / ಬಾಕಿ';
     $('c_info_box').classList.add('hidden');
     $('compGpsStatus').textContent = '';
     alert('✅ Complaint ದಾಖಲೆ ಉಳಿಸಲಾಗಿದೆ!');
@@ -914,13 +936,23 @@ function renderCustomers() {
   }).join('') || '<tr><td colspan="9" class="muted">ಯಾವುದೇ ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
 }
 
+function isSolvedStatus(st) {
+  return String(st || '').toLowerCase().includes('attended') || String(st || '').includes('ಸರಿಪಡಿಸಲಾಗಿದೆ');
+}
+
 function refreshAll() {
   const gpsArr = Object.values(gps).reverse();
+  const compReg = comp.length;
+  const compSolved = comp.filter(c => isSolvedStatus(c.status)).length;
+  const compPend = compReg - compSolved;
+
   $('s_cust').textContent = customers.length;
   $('s_gps').textContent = gpsArr.length;
   $('s_paid').textContent = paid.length;
   $('s_disc').textContent = disc.length;
-  if ($('s_comp')) $('s_comp').textContent = comp.length;
+  if ($('s_comp_reg')) $('s_comp_reg').textContent = compReg;
+  if ($('s_comp_solved')) $('s_comp_solved').textContent = compSolved;
+  if ($('s_comp_pend')) $('s_comp_pend').textContent = compPend;
 
   $('recentTable').innerHTML = activity.slice(0, 8).map(a =>
     `<tr><td>${esc(a.time)}</td><td><b>${esc(a.rr)}</b></td><td>${esc(a.type)}</td><td>${esc(a.user)}</td></tr>`
@@ -940,9 +972,10 @@ function refreshAll() {
   ).join('') || '<tr><td colspan="10" class="muted">ಇನ್ನೂ ಯಾವುದೇ Disconnection ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
 
   if ($('compTable')) {
-    $('compTable').innerHTML = comp.map((c, i) => ({ c, i })).reverse().slice(0, 25).map(({ c, i }) =>
-      `<tr><td>${esc(c.date)}</td><td>${esc(c.docket || '-')}</td><td><b>${esc(c.type)}</b></td><td>${esc(c.rr || '-')}</td><td>${esc(c.name || '-')}</td><td>${esc(c.mob || '-')}</td><td>${esc(c.status)}</td><td>${esc(c.attendedBy || '-')}</td><td>${esc(c.note || '-')}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="editComp(${i})">✏️</button> <button class="btn-danger" style="padding:4px 6px;font-size:11px" onclick="deleteComp(${i})">🗑</button></td></tr>`
-    ).join('') || '<tr><td colspan="10" class="muted">ಇನ್ನೂ ಯಾವುದೇ Complaint ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
+    $('compTable').innerHTML = comp.map((c, i) => ({ c, i })).reverse().slice(0, 30).map(({ c, i }) => {
+      const solved = isSolvedStatus(c.status);
+      return `<tr><td>${esc(c.date)}</td><td>${esc(c.docket || '-')}</td><td><b>${esc(c.type)}</b></td><td>${esc(c.rr || '-')}</td><td>${esc(c.name || '-')}</td><td>${esc(c.mob || '-')}</td><td>${esc(c.regBy || c.user || '-')}</td><td>${esc(c.attendedBy || '-')}</td><td><span class="badge ${solved ? 'badge-ok' : 'badge-pending'}">${esc(c.status)}</span></td><td>${esc(c.note || '-')}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="editComp(${i})" title="Attend / Edit">✏️</button> <button class="btn-danger" style="padding:4px 6px;font-size:11px" onclick="deleteComp(${i})">🗑</button></td></tr>`;
+    }).join('') || '<tr><td colspan="11" class="muted">ಇನ್ನೂ ಯಾವುದೇ Complaint ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
   }
 
   renderCustomers();
@@ -1017,8 +1050,9 @@ function editComp(idx) {
   $('c_mob').value = c.mob || '';
   $('c_area').value = c.area || '';
   $('c_date').value = c.date || '';
-  $('c_status').value = c.status || 'Attended / ಸರಿಪಡಿಸಲಾಗಿದೆ';
-  $('c_by').value = c.attendedBy || '';
+  $('c_reg_by').value = c.regBy || c.user || '';
+  $('c_by').value = c.attendedBy || (user && user.role === 'ಲೈನ್‌ಮನ್' ? user.name : '');
+  $('c_status').value = c.status || 'Pending / ಬಾಕಿ';
   $('c_gps').value = c.gps || '';
   $('c_note').value = c.note || '';
   showPage('comp');
@@ -1056,8 +1090,8 @@ function exportDisc() {
   downloadFile('D1_Disconnection_' + new Date().toISOString().slice(0,10) + '.csv', [head, ...rows].join('\n'));
 }
 function exportComp() {
-  const head = 'Date,Docket_No,Complaint_Type,RR_No,Account_ID,Name,Mobile_No,Area_Feeder,Status,Attended_By,GPS,Remarks,Time,Staff';
-  const rows = comp.map(t => [t.date,t.docket,t.type,t.rr,t.aid,t.name,t.mob,t.area,t.status,t.attendedBy,t.gps,t.note,t.time,t.user].map(csvEsc).join(','));
+  const head = 'Date,Docket_No,Complaint_Type,RR_No,Account_ID,Name,Mobile_No,Area_Feeder,Registered_By_JE,Attended_By_Lineman,Status,GPS,Remarks,Time,Staff';
+  const rows = comp.map(t => [t.date,t.docket,t.type,t.rr,t.aid,t.name,t.mob,t.area,t.regBy||t.user,t.attendedBy,t.status,t.gps,t.note,t.time,t.user].map(csvEsc).join(','));
   downloadFile('D1_Complaints_' + new Date().toISOString().slice(0,10) + '.csv', [head, ...rows].join('\n'));
 }
 function exportFullBackup() {
