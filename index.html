@@ -3,106 +3,304 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#102b4e">
+<meta name="theme-color" content="#0f172a">
 <title>GESCOM D1 | Smart Field Dashboard</title>
 <style>
   :root {
-    --navy: #102b4e; --blue: #1d5fa7; --green: #16845b; --bg: #f1f5f9;
-    --ink: #1e293b; --muted: #64748b; --line: #e2e8f0; --white: #fff;
-    --red: #dc2626; --orange: #d97706;
+    --navy: #0f172a;
+    --navy-light: #1e293b;
+    --blue: #2563eb;
+    --blue-dark: #1d4ed8;
+    --green: #059669;
+    --green-dark: #047857;
+    --orange: #d97706;
+    --orange-dark: #b45309;
+    --red: #dc2626;
+    --red-dark: #b91c1c;
+    --bg: #f1f5f9;
+    --card-bg: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
+    --radius: 14px;
   }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Noto Sans Kannada", "Nirmala UI", system-ui, sans-serif; padding-bottom: 30px; }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans Kannada", "Nirmala UI", system-ui, -apple-system, sans-serif;
+    padding-bottom: 40px;
+    line-height: 1.5;
+  }
+
   button, input, select, textarea { font: inherit; }
-  button { cursor: pointer; border: 0; border-radius: 8px; padding: 10px 14px; font-weight: 600; transition: 0.2s; }
-  button:active { transform: scale(0.98); }
+  button {
+    cursor: pointer;
+    border: 0;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-weight: 700;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  button:active { transform: scale(0.97); }
   .hidden { display: none !important; }
 
-  /* Redesigned Login Screen */
-  .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: linear-gradient(145deg, #0b1f3a 0%, #102b4e 50%, #1d5fa7 100%); }
-  .login-card { background: var(--white); border-radius: 20px; padding: 30px 24px; width: min(400px, 100%); box-shadow: 0 24px 60px rgba(0,0,0,0.35); text-align: center; }
-  .login-card .logo { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 16px; background: #eff6ff; display: grid; place-items: center; font-size: 32px; border: 1px solid #bfdbfe; }
-  .login-card h2 { margin: 0 0 4px; color: var(--navy); font-size: 22px; }
-  .login-card p { color: var(--muted); font-size: 13px; margin: 0 0 22px; }
-  .login-card .field { text-align: left; margin-bottom: 15px; }
+  /* Login Screen */
+  .login-wrap {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: radial-gradient(circle at top right, #1e3a8a 0%, #0f172a 55%, #020617 100%);
+  }
+  .login-card {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 36px 28px;
+    width: min(410px, 100%);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .login-card .logo {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 14px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #2563eb, #0f172a);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    font-size: 32px;
+    box-shadow: 0 10px 20px rgba(37, 99, 235, 0.35);
+  }
+  .login-card h2 { margin: 0 0 4px; color: var(--navy); font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+  .login-card p { color: var(--muted); font-size: 13px; margin: 0 0 24px; font-weight: 500; }
+  .login-card .field { text-align: left; margin-bottom: 16px; }
   .pass-wrap { position: relative; }
-  .pass-wrap input { padding-right: 44px; }
-  .toggle-pass { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: transparent; color: var(--muted); padding: 6px 8px; font-size: 14px; }
-  .login-error { color: var(--red); font-size: 12px; font-weight: 600; margin-bottom: 10px; min-height: 16px; }
+  .pass-wrap input { padding-right: 46px; }
+  .toggle-pass {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    background: transparent; color: var(--muted); padding: 6px 10px; font-size: 16px;
+  }
+  .login-error { color: var(--red); font-size: 12px; font-weight: 700; margin-bottom: 12px; min-height: 18px; }
 
-  /* Topbar & Navigation */
-  .topbar { background: var(--navy); color: var(--white); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,0.15); }
-  .topbar h1 { font-size: 16px; margin: 0; }
-  .topbar small { font-size: 11px; color: #cbd5e1; display: block; }
-  .top-actions { display: flex; align-items: center; gap: 8px; }
-  .pill { background: rgba(255,255,255,0.15); color: #fff; font-size: 12px; padding: 6px 12px; border-radius: 20px; }
+  /* Topbar */
+  .topbar {
+    background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+    color: #ffffff;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+  }
+  .topbar h1 { font-size: 17px; margin: 0; font-weight: 800; letter-spacing: -0.2px; display: flex; align-items: center; gap: 6px; }
+  .topbar small { font-size: 11px; color: #94a3b8; display: block; margin-top: 2px; font-weight: 500; }
+  .pill {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    font-size: 12px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .pill:hover { background: rgba(255, 255, 255, 0.24); }
 
-  .tabs { display: flex; overflow-x: auto; background: var(--white); border-bottom: 1px solid var(--line); padding: 6px 10px; gap: 6px; position: sticky; top: 58px; z-index: 9; }
+  /* Tabs Navigation */
+  .tabs {
+    display: flex;
+    overflow-x: auto;
+    background: #ffffff;
+    border-bottom: 1px solid var(--line);
+    padding: 8px 12px;
+    gap: 8px;
+    position: sticky;
+    top: 63px;
+    z-index: 19;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
   .tabs::-webkit-scrollbar { display: none; }
-  .tabs button { background: transparent; color: var(--muted); white-space: nowrap; padding: 8px 12px; font-size: 13px; border-radius: 8px; }
-  .tabs button.active { background: #e0f2fe; color: var(--blue); }
+  .tabs button {
+    background: #f8fafc;
+    color: #475569;
+    border: 1px solid var(--line);
+    white-space: nowrap;
+    padding: 9px 14px;
+    font-size: 13px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .tabs button.active {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  }
 
   /* Layout & Cards */
-  main { max-width: 900px; margin: 0 auto; padding: 14px; }
-  .page { display: none; }
+  main { max-width: 960px; margin: 0 auto; padding: 16px 14px; }
+  .page { display: none; animation: fadeIn 0.2s ease; }
   .page.active { display: block; }
-  .card { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
-  .card h3 { margin: 0 0 12px; font-size: 15px; color: var(--navy); }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* Stats & Quick Actions */
-  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-  @media(min-width: 600px) { .stats { grid-template-columns: repeat(4, 1fr); } }
-  .stat { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 14px; text-align: center; }
-  .stat .num { font-size: 24px; font-weight: 800; color: var(--navy); margin: 4px 0; }
-  .stat .lbl { font-size: 12px; color: var(--muted); }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card h3 {
+    margin: 0 0 14px;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
 
-  .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  @media(min-width: 600px) { .quick-grid { grid-template-columns: repeat(3, 1fr); } }
-  .quick-grid button { background: #f8fafc; border: 1px solid var(--line); color: var(--navy); padding: 14px 10px; font-size: 13px; }
-  .quick-grid button:hover { background: #e0f2fe; border-color: var(--blue); }
+  /* Stats Grid */
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media(min-width: 640px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+  .stat {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 12px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+  }
+  .stat::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: var(--navy);
+  }
+  .stat.stat-blue::before { background: var(--blue); }
+  .stat.stat-green::before { background: var(--green); }
+  .stat.stat-red::before { background: var(--red); }
+  .stat.stat-orange::before { background: var(--orange); }
+  .stat .num { font-size: 28px; font-weight: 800; color: var(--navy); margin: 4px 0 2px; line-height: 1.2; }
+  .stat .lbl { font-size: 12px; color: var(--muted); font-weight: 700; }
+
+  /* Quick Actions & Export Grid */
+  .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media(min-width: 640px) { .quick-grid { grid-template-columns: repeat(3, 1fr); } }
+  .quick-btn {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    color: var(--navy);
+    padding: 16px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 12px;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04);
+  }
+  .quick-btn:hover { background: #eff6ff; border-color: var(--blue); color: var(--blue); }
+  .quick-btn .ico { font-size: 22px; }
+
+  /* Solid High-Contrast Export Buttons */
+  .export-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media(min-width: 560px) { .export-grid { grid-template-columns: repeat(2, 1fr); } }
+  .export-btn {
+    padding: 16px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffffff !important;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    width: 100%;
+  }
+  .export-gps { background: linear-gradient(135deg, #059669, #047857) !important; }
+  .export-paid { background: linear-gradient(135deg, #2563eb, #1d4ed8) !important; }
+  .export-disc { background: linear-gradient(135deg, #334155, #0f172a) !important; }
+  .export-comp { background: linear-gradient(135deg, #d97706, #b45309) !important; }
+  .export-json {
+    background: #0f172a !important;
+    color: #ffffff !important;
+    width: 100%;
+    padding: 15px;
+    font-size: 14px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+  }
 
   /* Forms */
-  .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .form-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
   @media(min-width: 600px) { .form-grid { grid-template-columns: 1fr 1fr; } .full { grid-column: 1 / -1; } }
-  .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
-  .field input, .field select { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; font-size: 14px; outline: none; }
-  .field input:focus, .field select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #e0f2fe; }
-  .field input[readonly] { background: #f8fafc; color: #475569; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 6px; }
+  .field input, .field select {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+  .field input[readonly] { background: #f1f5f9; color: #334155; font-weight: 600; }
 
-  .btn-primary { background: var(--blue); color: #fff; width: 100%; padding: 12px; }
-  .btn-green { background: var(--green); color: #fff; width: 100%; padding: 12px; }
-  .btn-orange { background: var(--orange); color: #fff; width: 100%; padding: 12px; }
-  .btn-gray { background: #475569; color: #fff; width: 100%; padding: 12px; }
-  .btn-light { background: #e2e8f0; color: #1e293b; }
-  .btn-danger { background: #fee2e2; color: #dc2626; }
+  .btn-primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; width: 100%; padding: 13px; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25); }
+  .btn-green { background: linear-gradient(135deg, #059669, #047857); color: #ffffff; width: 100%; padding: 13px; box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25); }
+  .btn-orange { background: linear-gradient(135deg, #d97706, #b45309); color: #ffffff; width: 100%; padding: 13px; box-shadow: 0 4px 10px rgba(217, 119, 6, 0.25); }
+  .btn-gray { background: #334155; color: #ffffff; width: 100%; padding: 12px; }
+  .btn-light { background: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1; }
+  .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
 
-  .gps-status { font-size: 12px; font-weight: 600; margin-top: 6px; display: block; color: var(--navy); }
-  .search-results { max-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; margin-top: 8px; }
-  .search-item { padding: 10px; border-bottom: 1px solid var(--line); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-  .search-item:hover { background: #f1f5f9; }
+  .gps-status { font-size: 12px; font-weight: 700; margin-top: 8px; display: block; color: var(--blue); }
+  .search-results { max-height: 240px; overflow-y: auto; border: 1px solid #cbd5e1; border-radius: 10px; margin-top: 8px; background: #fff; box-shadow: var(--shadow-sm); }
+  .search-item { padding: 11px 12px; border-bottom: 1px solid var(--line); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .search-item:hover { background: #eff6ff; }
   .search-item:last-child { border-bottom: 0; }
-  .badge { font-size: 11px; padding: 3px 8px; border-radius: 12px; font-weight: 700; display: inline-block; }
+
+  /* Badges */
+  .badge { font-size: 11px; padding: 4px 9px; border-radius: 999px; font-weight: 700; display: inline-block; }
   .badge-ok { background: #dcfce7; color: #166534; }
   .badge-pending { background: #fef3c7; color: #92400e; }
   .badge-red { background: #fee2e2; color: #991b1b; }
 
   /* Tables */
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 600px; }
-  th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; }
-  th { background: #f8fafc; color: var(--muted); font-weight: 700; }
-  .muted { color: var(--muted); font-size: 12px; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 640px; background: #fff; }
+  th, td { padding: 11px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { background: #f8fafc; color: #334155; font-weight: 800; text-transform: uppercase; font-size: 11px; letter-spacing: 0.3px; }
+  tr:hover td { background: #f8fafc; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .info-banner {
+    background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+    padding: 10px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+  }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 
-<!-- REDESIGNED LOGIN SCREEN -->
+<!-- LOGIN SCREEN -->
 <div id="loginScreen" class="login-wrap">
   <form class="login-card" onsubmit="doLogin(event)">
     <div class="logo">⚡</div>
     <h2>GESCOM D1</h2>
-    <p>Smart GPS &amp; Field Dashboard</p>
+    <p>Smart GPS &amp; Field Operations Dashboard</p>
     <div class="field">
       <label for="loginName">ಬಳಕೆದಾರರ ಹೆಸರು (User Name)</label>
       <input id="loginName" type="text" placeholder="ನಿಮ್ಮ ಹೆಸರು ನಮೂದಿಸಿ" autocomplete="username" required>
@@ -136,9 +334,7 @@
       <h1>⚡ GESCOM D1</h1>
       <small id="userLabel">Admin</small>
     </div>
-    <div class="top-actions">
-      <button class="pill" onclick="doLogout()">ಲಾಗ್‌ಔಟ್</button>
-    </div>
+    <button class="pill" onclick="doLogout()">ಲಾಗ್‌ಔಟ್</button>
   </header>
 
   <nav class="tabs" id="navTabs">
@@ -148,7 +344,7 @@
     <button data-p="paid" onclick="showPage('paid')">₹ Paid Entry</button>
     <button data-p="disc" onclick="showPage('disc')">⚡ Disconnection</button>
     <button data-p="comp" onclick="showPage('comp')">🛠 Complaints</button>
-    <button data-p="reports" onclick="showPage('reports')">▤ Reports / Export</button>
+    <button data-p="reports" onclick="showPage('reports')">📥 Reports / Export</button>
   </nav>
 
   <main>
@@ -156,23 +352,23 @@
     <section id="dash" class="page active">
       <div class="stats">
         <div class="stat"><div class="lbl">ಒಟ್ಟು ಗ್ರಾಹಕರು</div><div class="num" id="s_cust">0</div></div>
-        <div class="stat"><div class="lbl">GPS ಟ್ಯಾಗಿಂಗ್</div><div class="num" id="s_gps" style="color:var(--blue)">0</div></div>
-        <div class="stat"><div class="lbl">Paid Entries</div><div class="num" id="s_paid" style="color:var(--green)">0</div></div>
-        <div class="stat"><div class="lbl">Disconnections</div><div class="num" id="s_disc" style="color:var(--red)">0</div></div>
+        <div class="stat stat-blue"><div class="lbl">GPS ಟ್ಯಾಗಿಂಗ್</div><div class="num" id="s_gps" style="color:var(--blue)">0</div></div>
+        <div class="stat stat-green"><div class="lbl">Paid Entries</div><div class="num" id="s_paid" style="color:var(--green)">0</div></div>
+        <div class="stat stat-red"><div class="lbl">Disconnections</div><div class="num" id="s_disc" style="color:var(--red)">0</div></div>
       </div>
 
-      <div class="card" style="border-left: 4px solid var(--orange);">
+      <div class="card" style="border-left: 5px solid var(--orange);">
         <h3>🛠 Complaints Summary (ದೂರುಗಳ ಸಾರಾಂಶ)</h3>
         <div class="stats" style="margin-bottom:0; grid-template-columns: repeat(3, 1fr);">
-          <div class="stat" style="background:#fff7ed; border-color:#fed7aa;">
+          <div class="stat stat-orange" style="background:#fff7ed; border-color:#fed7aa;">
             <div class="lbl">Registered (ನೋಂದಾಯಿತ)</div>
             <div class="num" id="s_comp_reg" style="color:var(--orange)">0</div>
           </div>
-          <div class="stat" style="background:#f0fdf4; border-color:#bbf7d0;">
+          <div class="stat stat-green" style="background:#f0fdf4; border-color:#bbf7d0;">
             <div class="lbl">Solved (ಸರಿಪಡಿಸಲಾಗಿದೆ)</div>
             <div class="num" id="s_comp_solved" style="color:var(--green)">0</div>
           </div>
-          <div class="stat" style="background:#fef2f2; border-color:#fecaca;">
+          <div class="stat stat-red" style="background:#fef2f2; border-color:#fecaca;">
             <div class="lbl">Pending (ಬಾಕಿ / ಇತರೆ)</div>
             <div class="num" id="s_comp_pend" style="color:var(--red)">0</div>
           </div>
@@ -180,19 +376,19 @@
       </div>
 
       <div class="card">
-        <h3>ತ್ವರಿತ ಆಯ್ಕೆಗಳು (Quick Actions)</h3>
+        <h3>⚡ ತ್ವರಿತ ಆಯ್ಕೆಗಳು (Quick Actions)</h3>
         <div class="quick-grid">
-          <button onclick="showPage('gps')">📍<br>GPS Tagging</button>
-          <button onclick="showPage('paid')">₹<br>Paid Entry</button>
-          <button onclick="showPage('disc')">⚡<br>Disconnection</button>
-          <button onclick="showPage('comp')">🛠<br>Complaints (JE / LM)</button>
-          <button onclick="showPage('customers')">👥<br>ಗ್ರಾಹಕರ ಪಟ್ಟಿ</button>
-          <button onclick="showPage('reports')">📥<br>CSV Export</button>
+          <button class="quick-btn" onclick="showPage('gps')"><span class="ico">📍</span>GPS Tagging</button>
+          <button class="quick-btn" onclick="showPage('paid')"><span class="ico">₹</span>Paid Entry</button>
+          <button class="quick-btn" onclick="showPage('disc')"><span class="ico">⚡</span>Disconnection</button>
+          <button class="quick-btn" onclick="showPage('comp')"><span class="ico">🛠</span>Complaints (JE / LM)</button>
+          <button class="quick-btn" onclick="showPage('customers')"><span class="ico">👥</span>ಗ್ರಾಹಕರ ಪಟ್ಟಿ</button>
+          <button class="quick-btn" onclick="showPage('reports')"><span class="ico">📥</span>CSV Export</button>
         </div>
       </div>
 
       <div class="card">
-        <h3>ಇತ್ತೀಚಿನ ಚಟುವಟಿಕೆಗಳು</h3>
+        <h3>🕒 ಇತ್ತೀಚಿನ ಚಟುವಟಿಕೆಗಳು</h3>
         <div class="table-wrap">
           <table>
             <thead><tr><th>ಸಮಯ</th><th>RR No</th><th>ಕೆಲಸ</th><th>ಬಳಕೆದಾರರು</th></tr></thead>
@@ -226,7 +422,7 @@
               <option value="Non-DLMS">Non-DLMS</option>
             </select>
           </div>
-          <div class="field"><label>ಪರಿವರ್ತಕದ ಹೆಸರು (DTC) <small style="color:#16845b;font-weight:400">(ಆಟೋ-ಸೇವ್ ಆಗಿರುತ್ತದೆ)</small></label><input id="g_dtc"></div>
+          <div class="field"><label>ಪರಿವರ್ತಕದ ಹೆಸರು (DTC) <small style="color:var(--green);font-weight:700">(ಆಟೋ-ಸೇವ್ ಆಗಿರುತ್ತದೆ)</small></label><input id="g_dtc"></div>
           <div class="field"><label>DTLMS ಕೋಡ್</label><input id="g_dtlms"></div>
           <div class="field"><label>ಫೀಡರ್ ಹೆಸರು (Feeder)</label><input id="g_feeder"></div>
           <div class="field"><label>Remarks / ಟಿಪ್ಪಣಿ</label><input id="g_remarks" placeholder="ಯಾವುದೇ ಟಿಪ್ಪಣಿ ಇದ್ದರೆ ನಮೂದಿಸಿ"></div>
@@ -255,13 +451,13 @@
     <section id="customers" class="page">
       <div class="card">
         <h3>👥 ಗ್ರಾಹಕರ ಪಟ್ಟಿ (Excel / CSV Import)</h3>
-        <p class="muted"><b>Excel (.xlsx, .xls)</b> ಅಥವಾ <b>CSV (.csv)</b> ಫೈಲ್ ಅನ್ನು ನೇರವಾಗಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.<br>Header ಫಾರ್ಮ್ಯಾಟ್: <b>SL NO, TR, ACC ID, RR NO, NAME, AD1, STATUS, MR, BD, MOBILE, arrears, demand, collection, Last payment date, Rev_balance</b></p>
-        <div class="form-grid" style="margin-bottom:12px">
+        <p class="muted" style="margin-top:0"><b>Excel (.xlsx, .xls)</b> ಅಥವಾ <b>CSV (.csv)</b> ಫೈಲ್ ಅನ್ನು ನೇರವಾಗಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.<br>Header ಫಾರ್ಮ್ಯಾಟ್: <b>SL NO, TR, ACC ID, RR NO, NAME, AD1, STATUS, MR, BD, MOBILE, arrears, demand, collection, Last payment date, Rev_balance</b></p>
+        <div class="form-grid" style="margin-bottom:14px">
           <div class="field"><input type="file" id="csvFile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></div>
           <div class="field"><button class="btn-primary" onclick="importCSV()">⬆ Excel / CSV ಲೋಡ್ ಮಾಡಿ</button></div>
         </div>
         <div class="field"><input id="custSearch" placeholder="RR NO / ACC ID / NAME / MOBILE / MR ಹುಡುಕಿ..." oninput="renderCustomers()"></div>
-        <p id="csvInfo" class="muted" style="margin-top:8px"></p>
+        <p id="csvInfo" class="muted" style="margin:10px 0; font-weight:700; color:var(--navy)"></p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>RR NO</th><th>ACC ID</th><th>NAME</th><th>MOBILE</th><th>MR</th><th>Rev_balance</th><th>STATUS</th><th>GPS</th><th>ಆಯ್ಕೆ</th></tr></thead>
@@ -285,7 +481,7 @@
         <form id="paidForm" class="form-grid">
           <div class="field"><label>RR No *</label><input id="p_rr" required></div>
           <div class="field"><label>Account ID</label><input id="p_aid"></div>
-          <div class="field full hidden" id="p_info_box" style="background:#f8fafc;padding:8px 10px;border-radius:8px;border:1px solid #e2e8f0;font-size:12px;color:#334155"></div>
+          <div class="field full hidden info-banner" id="p_info_box"></div>
           <div class="field"><label>ಗ್ರಾಹಕರ ಹೆಸರು</label><input id="p_name"></div>
           <div class="field"><label>ಪಾವತಿ ಮೊತ್ತ (₹) *</label><input id="p_amt" type="number" step="0.01" required></div>
           <div class="field"><label>ರಸೀದಿ / Receipt No</label><input id="p_rec"></div>
@@ -308,7 +504,7 @@
     <!-- 5. DISCONNECTION -->
     <section id="disc" class="page">
       <div class="card">
-        <h3>🔍Search ಗ್ರಾಹಕರನ್ನು ಹುಡುಕಿ (Auto-fill)</h3>
+        <h3>🔍 ಗ್ರಾಹಕರನ್ನು ಹುಡುಕಿ (Auto-fill)</h3>
         <div class="field">
           <input id="discSearch" placeholder="RR NO / ACC ID / NAME / MOBILE ಟೈಪ್ ಮಾಡಿ..." oninput="searchCustomers('discSearch','discSearchRes','disc')">
         </div>
@@ -319,7 +515,7 @@
         <form id="discForm" class="form-grid">
           <div class="field"><label>RR No *</label><input id="d_rr" required></div>
           <div class="field"><label>Account ID</label><input id="d_aid"></div>
-          <div class="field full hidden" id="d_info_box" style="background:#f8fafc;padding:8px 10px;border-radius:8px;border:1px solid #e2e8f0;font-size:12px;color:#334155"></div>
+          <div class="field full hidden info-banner" id="d_info_box"></div>
           <div class="field"><label>ಗ್ರಾಹಕರ ಹೆಸರು</label><input id="d_name"></div>
           <div class="field"><label>ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (Mobile No)</label><input id="d_mob" type="tel" maxlength="10" placeholder="10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ"></div>
           <div class="field"><label>ಮೀಟರ್ SL ಸಂಖ್ಯೆ (Meter SL No)</label><input id="d_meter_sl" placeholder="ಮೀಟರ್ SL No"></div>
@@ -379,7 +575,7 @@
           </div>
           <div class="field"><label>RR No</label><input id="c_rr" placeholder="RR No (ಇದ್ದರೆ ನಮೂದಿಸಿ)"></div>
           <div class="field"><label>Account ID</label><input id="c_aid"></div>
-          <div class="field full hidden" id="c_info_box" style="background:#f8fafc;padding:8px 10px;border-radius:8px;border:1px solid #e2e8f0;font-size:12px;color:#334155"></div>
+          <div class="field full hidden info-banner" id="c_info_box"></div>
           <div class="field"><label>ಗ್ರಾಹಕರ ಹೆಸರು</label><input id="c_name"></div>
           <div class="field"><label>ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (Mobile No)</label><input id="c_mob" type="tel" maxlength="10" placeholder="10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ"></div>
           <div class="field"><label>Feeder / DTC / Area</label><input id="c_area" placeholder="ಫೀಡರ್ ಅಥವಾ ಏರಿಯಾ ಹೆಸರು"></div>
@@ -422,15 +618,15 @@
     <section id="reports" class="page">
       <div class="card">
         <h3>📥 Excel (CSV) ಮತ್ತು Backup Export</h3>
-        <p class="muted">ಪ್ರತಿಯೊಂದು ವಿಭಾಗದ ವರದಿಯನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ CSV (Excel) ರೂಪದಲ್ಲಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ.</p>
-        <div class="quick-grid">
-          <button class="btn-green" style="color:#fff" onclick="exportGPS()">📍 GPS_DATA CSV Export</button>
-          <button class="btn-primary" onclick="exportPaid()">₹ Paid CSV Export</button>
-          <button class="btn-gray" onclick="exportDisc()">⚡ Disconnection CSV</button>
-          <button class="btn-orange" onclick="exportComp()">🛠 Complaints CSV</button>
+        <p class="muted" style="margin-top:0">ಪ್ರತಿಯೊಂದು ವಿಭಾಗದ ವರದಿಯನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ CSV (Excel) ರೂಪದಲ್ಲಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ.</p>
+        <div class="export-grid">
+          <button class="export-btn export-gps" onclick="exportGPS()">📍 GPS_DATA CSV Export</button>
+          <button class="export-btn export-paid" onclick="exportPaid()">₹ Paid CSV Export</button>
+          <button class="export-btn export-disc" onclick="exportDisc()">⚡ Disconnection CSV</button>
+          <button class="export-btn export-comp" onclick="exportComp()">🛠 Complaints CSV</button>
         </div>
-        <hr style="border:0; border-top:1px solid var(--line); margin:16px 0;">
-        <button class="btn-light" style="width:100%" onclick="exportFullBackup()">📦 ಪೂರ್ಣ ಡೇಟಾ Backup (JSON)</button>
+        <hr style="border:0; border-top:1px solid var(--line); margin:18px 0;">
+        <button class="export-json" onclick="exportFullBackup()">📦 ಪೂರ್ಣ ಡೇಟಾ Backup (JSON)</button>
       </div>
     </section>
   </main>
@@ -927,10 +1123,10 @@ function renderCustomers() {
       <td>${esc(c.status || '-')}</td>
       <td><span class="badge ${gps[c.rr] ? 'badge-ok' : 'badge-pending'}">${gps[c.rr] ? 'ಪೂರ್ಣ' : 'ಬಾಕಿ'}</span></td>
       <td style="white-space:nowrap">
-        <button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="pickFor('gps','${rrEsc}')">GPS</button>
-        <button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="pickFor('paid','${rrEsc}')">₹</button>
-        <button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="pickFor('disc','${rrEsc}')">⚡</button>
-        <button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="pickFor('comp','${rrEsc}')">🛠</button>
+        <button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="pickFor('gps','${rrEsc}')">GPS</button>
+        <button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="pickFor('paid','${rrEsc}')">₹</button>
+        <button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="pickFor('disc','${rrEsc}')">⚡</button>
+        <button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="pickFor('comp','${rrEsc}')">🛠</button>
       </td>
     </tr>`;
   }).join('') || '<tr><td colspan="9" class="muted">ಯಾವುದೇ ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
@@ -960,21 +1156,21 @@ function refreshAll() {
 
   $('gpsTable').innerHTML = gpsArr.slice(0, 20).map(g => {
     const rrEsc = esc(g.rr).replace(/'/g, "\\'");
-    return `<tr><td><b>${esc(g.rr)}</b></td><td>${esc(g.name)}</td><td>${esc(g.mob || '-')}</td><td>${esc(g.dlmsType || '-')}</td><td>${esc(g.pole)}</td><td>${esc(g.gps)}</td><td>${esc(g.remarks || '-')}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="editGps('${rrEsc}')">✏️</button> <button class="btn-danger" style="padding:4px 6px;font-size:11px" onclick="deleteGps('${rrEsc}')">🗑</button></td></tr>`;
+    return `<tr><td><b>${esc(g.rr)}</b></td><td>${esc(g.name)}</td><td>${esc(g.mob || '-')}</td><td>${esc(g.dlmsType || '-')}</td><td>${esc(g.pole)}</td><td>${esc(g.gps)}</td><td>${esc(g.remarks || '-')}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="editGps('${rrEsc}')">✏️</button> <button class="btn-danger" style="padding:5px 7px;font-size:11px" onclick="deleteGps('${rrEsc}')">🗑</button></td></tr>`;
   }).join('') || '<tr><td colspan="8" class="muted">ಇನ್ನೂ ಯಾವುದೇ GPS ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
 
   $('paidTable').innerHTML = paid.map((p, i) => ({ p, i })).reverse().slice(0, 20).map(({ p, i }) =>
-    `<tr><td>${esc(p.date)}</td><td><b>${esc(p.rr)}</b></td><td>${esc(p.name)}</td><td>₹${p.amt}</td><td>${esc(p.rec)}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="editPaid(${i})">✏️</button> <button class="btn-danger" style="padding:4px 6px;font-size:11px" onclick="deletePaid(${i})">🗑</button></td></tr>`
+    `<tr><td>${esc(p.date)}</td><td><b>${esc(p.rr)}</b></td><td>${esc(p.name)}</td><td>₹${p.amt}</td><td>${esc(p.rec)}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="editPaid(${i})">✏️</button> <button class="btn-danger" style="padding:5px 7px;font-size:11px" onclick="deletePaid(${i})">🗑</button></td></tr>`
   ).join('') || '<tr><td colspan="6" class="muted">ಇನ್ನೂ ಯಾವುದೇ ಪಾವತಿ ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
 
   $('discTable').innerHTML = disc.map((d, i) => ({ d, i })).reverse().slice(0, 20).map(({ d, i }) =>
-    `<tr><td>${esc(d.date)}</td><td><b>${esc(d.rr)}</b></td><td>${esc(d.name)}</td><td>${esc(d.mob || '-')}</td><td>${esc(d.meterSl || '-')}</td><td>${esc(d.fr || '-')}</td><td>${d.arrears ? '₹' + esc(d.arrears) : '-'}</td><td>${esc(d.status)}</td><td>${esc(d.note || '-')}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="editDisc(${i})">✏️</button> <button class="btn-danger" style="padding:4px 6px;font-size:11px" onclick="deleteDisc(${i})">🗑</button></td></tr>`
+    `<tr><td>${esc(d.date)}</td><td><b>${esc(d.rr)}</b></td><td>${esc(d.name)}</td><td>${esc(d.mob || '-')}</td><td>${esc(d.meterSl || '-')}</td><td>${esc(d.fr || '-')}</td><td>${d.arrears ? '₹' + esc(d.arrears) : '-'}</td><td>${esc(d.status)}</td><td>${esc(d.note || '-')}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="editDisc(${i})">✏️</button> <button class="btn-danger" style="padding:5px 7px;font-size:11px" onclick="deleteDisc(${i})">🗑</button></td></tr>`
   ).join('') || '<tr><td colspan="10" class="muted">ಇನ್ನೂ ಯಾವುದೇ Disconnection ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
 
   if ($('compTable')) {
     $('compTable').innerHTML = comp.map((c, i) => ({ c, i })).reverse().slice(0, 30).map(({ c, i }) => {
       const solved = isSolvedStatus(c.status);
-      return `<tr><td>${esc(c.date)}</td><td>${esc(c.docket || '-')}</td><td><b>${esc(c.type)}</b></td><td>${esc(c.rr || '-')}</td><td>${esc(c.name || '-')}</td><td>${esc(c.mob || '-')}</td><td>${esc(c.regBy || c.user || '-')}</td><td>${esc(c.attendedBy || '-')}</td><td><span class="badge ${solved ? 'badge-ok' : 'badge-pending'}">${esc(c.status)}</span></td><td>${esc(c.note || '-')}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:4px 6px;font-size:11px" onclick="editComp(${i})" title="Attend / Edit">✏️</button> <button class="btn-danger" style="padding:4px 6px;font-size:11px" onclick="deleteComp(${i})">🗑</button></td></tr>`;
+      return `<tr><td>${esc(c.date)}</td><td>${esc(c.docket || '-')}</td><td><b>${esc(c.type)}</b></td><td>${esc(c.rr || '-')}</td><td>${esc(c.name || '-')}</td><td>${esc(c.mob || '-')}</td><td>${esc(c.regBy || c.user || '-')}</td><td>${esc(c.attendedBy || '-')}</td><td><span class="badge ${solved ? 'badge-ok' : 'badge-pending'}">${esc(c.status)}</span></td><td>${esc(c.note || '-')}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="editComp(${i})" title="Attend / Edit">✏️</button> <button class="btn-danger" style="padding:5px 7px;font-size:11px" onclick="deleteComp(${i})">🗑</button></td></tr>`;
     }).join('') || '<tr><td colspan="11" class="muted">ಇನ್ನೂ ಯಾವುದೇ Complaint ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
   }
 
