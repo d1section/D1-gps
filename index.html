@@ -306,12 +306,12 @@
       <input id="loginName" type="text" placeholder="ನಿಮ್ಮ ಹೆಸರು ನಮೂದಿಸಿ" autocomplete="username" required>
     </div>
     <div class="field">
-      <label for="loginRole">ಪಾತ್ರೆ (Role)</label>
+      <label for="loginRole">ಪಾತ್ರ (Role)</label>
       <select id="loginRole">
+        <option value="ಶಾಖಾಧಿಕಾರಿ (JE)">ಶಾಖಾಧಿಕಾರಿ (Junior Engineer - Complete Section)</option>
+        <option value="ಲೈನ್‌ಮನ್">ಲೈನ್‌ಮನ್ (Lineman - Complaints Section)</option>
         <option value="Admin">Admin</option>
         <option value="ಮೇಲ್ವಿಚಾರಕ">ಮೇಲ್ವಿಚಾರಕ</option>
-        <option value="ಶಾಖಾಧಿಕಾರಿ">ಶಾಖಾಧಿಕಾರಿ (JE)</option>
-        <option value="ಲೈನ್‌ಮನ್">ಲೈನ್‌ಮನ್</option>
         <option value="ಮೀಟರ್ ರೀಡರ್">ಮೀಟರ್ ರೀಡರ್</option>
       </select>
     </div>
@@ -548,6 +548,25 @@
 
     <!-- 6. COMPLAINTS (JE REGISTER + LINEMAN ATTEND) -->
     <section id="comp" class="page">
+      <!-- Complaints Summary inside Complaints Section -->
+      <div class="card" style="border-left: 5px solid var(--orange);">
+        <h3>🛠 Complaints Summary (ದೂರುಗಳ ಸಾರಾಂಶ)</h3>
+        <div class="stats" style="margin-bottom:0; grid-template-columns: repeat(3, 1fr);">
+          <div class="stat stat-orange" style="background:#fff7ed; border-color:#fed7aa;">
+            <div class="lbl">Registered (ನೋಂದಾಯಿತ)</div>
+            <div class="num" id="s_comp_reg_2" style="color:var(--orange)">0</div>
+          </div>
+          <div class="stat stat-green" style="background:#f0fdf4; border-color:#bbf7d0;">
+            <div class="lbl">Solved (ಸರಿಪಡಿಸಲಾಗಿದೆ)</div>
+            <div class="num" id="s_comp_solved_2" style="color:var(--green)">0</div>
+          </div>
+          <div class="stat stat-red" style="background:#fef2f2; border-color:#fecaca;">
+            <div class="lbl">Pending (ಬಾಕಿ / ಇತರೆ)</div>
+            <div class="num" id="s_comp_pend_2" style="color:var(--red)">0</div>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
         <h3>🔍 ಗ್ರಾಹಕರನ್ನು ಹುಡುಕಿ (Auto-fill)</h3>
         <div class="field">
@@ -666,14 +685,30 @@ function togglePass() {
   inp.type = inp.type === 'password' ? 'text' : 'password';
 }
 
-// Login Management
+// Login & Access Management
 function initAuth() {
   if (user) {
     $('loginScreen').classList.add('hidden');
     $('appScreen').classList.remove('hidden');
-    $('userLabel').textContent = `${user.name} • ${user.role}`;
+    const isCompOnly = user.access === 'complaints';
+    $('userLabel').textContent = `${user.name} • ${user.role}${isCompOnly ? ' (Complaints Only)' : ''}`;
     if ($('c_reg_by') && !$('c_reg_by').value) $('c_reg_by').value = user.name;
+
+    // Show/hide tabs based on password used
+    document.querySelectorAll('#navTabs button').forEach(b => {
+      if (isCompOnly) {
+        b.classList.toggle('hidden', b.dataset.p !== 'comp');
+      } else {
+        b.classList.remove('hidden');
+      }
+    });
+
     refreshAll();
+    if (isCompOnly) {
+      showPage('comp');
+    } else {
+      showPage('dash');
+    }
   } else {
     $('loginScreen').classList.remove('hidden');
     $('appScreen').classList.add('hidden');
@@ -683,19 +718,24 @@ function initAuth() {
 function doLogin(e) {
   if (e) e.preventDefault();
   const name = $('loginName').value.trim();
-  const pass = $('loginPass').value;
+  const pass = $('loginPass').value.trim();
   const err = $('loginError');
   if (!name) {
     err.textContent = 'ದಯವಿಟ್ಟು ಬಳಕೆದಾರರ ಹೆಸರು ನಮೂದಿಸಿ.';
     return;
   }
-  if (pass !== 'Gescom@321') {
+  let access = '';
+  if (pass === 'Gescom@456') {
+    access = 'complaints';
+  } else if (pass === 'Gescom@321') {
+    access = 'all';
+  } else {
     err.textContent = '❌ ತಪ್ಪಾದ ಪಾಸ್‌ವರ್ಡ್! ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
     return;
   }
   err.textContent = '';
   const role = $('loginRole').value;
-  user = { name, role };
+  user = { name, role, access };
   write('user', user);
   applyLastGpsMeta();
   initAuth();
@@ -710,6 +750,7 @@ function doLogout() {
 
 // Navigation
 function showPage(id) {
+  if (user && user.access === 'complaints' && id !== 'comp') id = 'comp';
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   $(id).classList.add('active');
   document.querySelectorAll('#navTabs button').forEach(b => b.classList.toggle('active', b.dataset.p === id));
@@ -832,7 +873,6 @@ function searchCustomers(inputId, resId, target) {
 function searchForGPS() {
   searchCustomers('gpsSearch', 'gpsSearchRes', 'gps');
 }
-
 
 function formatCustInfo(c) {
   const ad1Short = c.ad1 ? String(c.ad1).trim().slice(0, 20) : '-';
@@ -1156,6 +1196,9 @@ function refreshAll() {
   if ($('s_comp_reg')) $('s_comp_reg').textContent = compReg;
   if ($('s_comp_solved')) $('s_comp_solved').textContent = compSolved;
   if ($('s_comp_pend')) $('s_comp_pend').textContent = compPend;
+  if ($('s_comp_reg_2')) $('s_comp_reg_2').textContent = compReg;
+  if ($('s_comp_solved_2')) $('s_comp_solved_2').textContent = compSolved;
+  if ($('s_comp_pend_2')) $('s_comp_pend_2').textContent = compPend;
 
   $('recentTable').innerHTML = activity.slice(0, 8).map(a =>
     `<tr><td>${esc(a.time)}</td><td><b>${esc(a.rr)}</b></td><td>${esc(a.type)}</td><td>${esc(a.user)}</td></tr>`
