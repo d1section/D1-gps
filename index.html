@@ -413,6 +413,7 @@
         <form id="gpsForm" class="form-grid">
           <div class="field"><label>RR No *</label><input id="g_rr" required></div>
           <div class="field"><label>Account ID</label><input id="g_aid" inputmode="numeric"></div>
+          <div class="field full hidden info-banner" id="g_info_box"></div>
           <div class="field"><label>ಗ್ರಾಹಕರ ಹೆಸರು</label><input id="g_name"></div>
           <div class="field"><label>ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (Mobile No - ಅಗತ್ಯವಿದ್ದರೆ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ)</label><input id="g_mob" type="tel" maxlength="10" placeholder="10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ"></div>
           <div class="field"><label>Pole ಸಂಖ್ಯೆ *</label><input id="g_pole" required></div>
@@ -832,6 +833,30 @@ function searchForGPS() {
   searchCustomers('gpsSearch', 'gpsSearchRes', 'gps');
 }
 
+
+function formatCustInfo(c) {
+  const ad1Short = c.ad1 ? String(c.ad1).trim().slice(0, 20) : '-';
+  const items = [
+    ['TR', c.tr || '-'],
+    ['ACC ID', c.aid || '-'],
+    ['RR NO', c.rr || '-'],
+    ['NAME', c.name || '-'],
+    ['AD1', ad1Short],
+    ['STATUS', c.status || '-'],
+    ['MR', c.mr || '-'],
+    ['BD', c.bd || '-'],
+    ['MOBILE', c.mob || '-'],
+    ['ARREARS', c.arrears !== '' ? '₹' + c.arrears : '-'],
+    ['DEMAND', c.demand !== '' ? '₹' + c.demand : '-'],
+    ['COLLECTION', c.collection !== '' ? '₹' + c.collection : '-'],
+    ['LAST PAY DATE', c.lpd || '-'],
+    ['REV BALANCE', c.rev !== '' ? '₹' + c.rev : '-']
+  ];
+  return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px 10px;font-size:12px;">` +
+    items.map(([k, v]) => `<div><span style="color:#475569;font-size:10px;font-weight:700;display:block;">${esc(k)}</span><b style="color:#0f172a;word-break:break-word;">${esc(v)}</b></div>`).join('') +
+    `</div>`;
+}
+
 function pickFor(target, rr) {
   const c = findCustByRR(rr);
   if (!c) return;
@@ -841,16 +866,8 @@ function pickFor(target, rr) {
     $('p_rr').value = c.rr;
     $('p_aid').value = c.aid;
     $('p_name').value = c.name;
-    const info = [
-      c.tr ? 'TR: ' + c.tr : '',
-      c.mr ? 'MR: ' + c.mr : '',
-      c.mob ? 'Mob: ' + c.mob : '',
-      c.arrears ? 'Arrears: ₹' + c.arrears : '',
-      c.demand ? 'Demand: ₹' + c.demand : '',
-      c.rev ? 'Rev Balance: ₹' + c.rev : '',
-      c.lpd ? 'Last Pay: ' + c.lpd : ''
-    ].filter(Boolean).join(' | ');
-    if (info) { $('p_info_box').textContent = info; $('p_info_box').classList.remove('hidden'); }
+    $('p_info_box').innerHTML = formatCustInfo(c);
+    $('p_info_box').classList.remove('hidden');
     $('paidSearchRes').classList.add('hidden');
     $('paidSearch').value = '';
     showPage('paid');
@@ -863,15 +880,8 @@ function pickFor(target, rr) {
     const arr = parseFloat(c.arrears);
     if (!isNaN(bal) && bal !== 0) $('d_arrears').value = c.rev;
     else if (!isNaN(arr) && arr !== 0) $('d_arrears').value = c.arrears;
-    const info = [
-      c.tr ? 'TR: ' + c.tr : '',
-      c.mr ? 'MR: ' + c.mr : '',
-      c.status ? 'Status: ' + c.status : '',
-      c.ad1 ? 'Addr: ' + c.ad1 : '',
-      c.demand ? 'Demand: ₹' + c.demand : '',
-      c.lpd ? 'Last Pay: ' + c.lpd : ''
-    ].filter(Boolean).join(' | ');
-    if (info) { $('d_info_box').textContent = info; $('d_info_box').classList.remove('hidden'); }
+    $('d_info_box').innerHTML = formatCustInfo(c);
+    $('d_info_box').classList.remove('hidden');
     $('discSearchRes').classList.add('hidden');
     $('discSearch').value = '';
     showPage('disc');
@@ -881,13 +891,8 @@ function pickFor(target, rr) {
     $('c_name').value = c.name;
     if (c.mob) $('c_mob').value = c.mob;
     if (c.ad1 && !$('c_area').value) $('c_area').value = c.ad1;
-    const info = [
-      c.tr ? 'TR: ' + c.tr : '',
-      c.mr ? 'MR: ' + c.mr : '',
-      c.status ? 'Status: ' + c.status : '',
-      c.ad1 ? 'Addr: ' + c.ad1 : ''
-    ].filter(Boolean).join(' | ');
-    if (info) { $('c_info_box').textContent = info; $('c_info_box').classList.remove('hidden'); }
+    $('c_info_box').innerHTML = formatCustInfo(c);
+    $('c_info_box').classList.remove('hidden');
     $('compSearchRes').classList.add('hidden');
     $('compSearch').value = '';
     showPage('comp');
@@ -908,6 +913,7 @@ function pickCustomer(rr, aid, name, mob) {
   $('g_dtlms').value = old?.dtlms || lastGpsMeta.dtlms || '';
   $('g_feeder').value = old?.feeder || lastGpsMeta.feeder || '';
   $('g_remarks').value = old?.remarks || '';
+  if ($('g_info_box')) { if (c) { $('g_info_box').innerHTML = formatCustInfo(c); $('g_info_box').classList.remove('hidden'); } else { $('g_info_box').classList.add('hidden'); } }
   $('g_gps').value = old?.gps || '';
   bestAcc = old?.acc ?? null;
   $('gpsStatus').textContent = old ? `ಈಗಾಗಲೇ ಟ್ಯಾಗ್ ಆಗಿದೆ (±${old.acc} ಮೀ.)` : '';
@@ -1011,6 +1017,7 @@ $('gpsForm').onsubmit = e => {
     $('g_feeder').value = lastGpsMeta.feeder;
     $('g_dlms_type').value = lastGpsMeta.dlmsType;
     bestAcc = null;
+    if ($('g_info_box')) $('g_info_box').classList.add('hidden');
     $('gpsStatus').textContent = '✅ ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ! (DTC / DTLMS / Feeder ಹಾಗೆಯೇ ಉಳಿಸಲಾಗಿದೆ)';
     refreshAll();
   }
