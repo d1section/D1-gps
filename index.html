@@ -680,6 +680,20 @@ let editDiscIdx = null;
 let editCompIdx = null;
 let watchId = null, gpsTimer = null, bestAcc = null;
 
+
+// Google Sheet Sync
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbw4MtucUoQHr4FkNOxCfX1z7YnTZysJOyvRE4zz1ey8rN61mqsyfhCdMrBZkYP9ygU/exec';
+
+function sendToSheet(payload) {
+  if (!SHEET_URL) return;
+  fetch(SHEET_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  }).catch(err => console.error('Sheet sync failed:', err));
+}
+
 // 1-Click WhatsApp Helper
 function openWhatsApp(msg, mobile = '') {
   const digits = String(mobile || '').replace(/\D/g, '');
@@ -1156,6 +1170,23 @@ $('gpsForm').onsubmit = e => {
   };
   write('last_gps_meta', lastGpsMeta);
   if (write('gps', gps)) {
+    const c = findCustByRR(rr);
+    sendToSheet({
+      staffId: user?.name || '',
+      mrCode: c?.mr || '',
+      rrNumber: rr,
+      mobile: $('g_mob').value.trim(),
+      meterNo: $('g_meter_sl').value.trim(),
+      finalReading: '',
+      arrears: c?.arrears || '',
+      status: 'GPS Tagged',
+      dlmsType: $('g_dlms_type').value,
+      feeder: $('g_feeder').value.trim(),
+      dtcCode: $('g_dtlms').value.trim(),
+      transformer: $('g_dtc').value.trim(),
+      gpsLocation: $('g_gps').value.trim(),
+      remarks: $('g_remarks').value.trim()
+    });
     logAct(rr, 'GPS Tagging');
     e.target.reset();
     $('g_dtc').value = lastGpsMeta.dtc;
@@ -1210,6 +1241,23 @@ $('discForm').onsubmit = e => {
     disc.push(item);
   }
   if (write('disc', disc)) {
+    const c = findCustByRR(item.rr);
+    sendToSheet({
+      staffId: user?.name || '',
+      mrCode: c?.mr || '',
+      rrNumber: item.rr,
+      mobile: item.mob,
+      meterNo: item.meterSl,
+      finalReading: item.fr,
+      arrears: item.arrears,
+      status: item.status,
+      dlmsType: '',
+      feeder: '',
+      dtcCode: '',
+      transformer: '',
+      gpsLocation: '',
+      remarks: item.note
+    });
     logAct(item.rr, 'Disconnection');
     e.target.reset();
     $('d_date').value = new Date().toISOString().slice(0, 10);
