@@ -421,6 +421,7 @@
           <div class="field full hidden info-banner" id="g_info_box"></div>
           <div class="field"><label>ಗ್ರಾಹಕರ ಹೆಸರು</label><input id="g_name"></div>
           <div class="field"><label>ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (Mobile No - ಅಗತ್ಯವಿದ್ದರೆ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ)</label><input id="g_mob" type="tel" maxlength="10" placeholder="10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ"></div>
+          <div class="field"><label>ಮೀಟರ್ SL ಸಂಖ್ಯೆ (Meter SL No)</label><input id="g_meter_sl" placeholder="Meter SL No ನಮೂದಿಸಿ"></div>
           <div class="field"><label>Pole ಸಂಖ್ಯೆ *</label><input id="g_pole" required></div>
           <div class="field"><label>DLMS / Non-DLMS</label>
             <select id="g_dlms_type">
@@ -429,8 +430,8 @@
             </select>
           </div>
           <div class="field"><label>ಪರಿವರ್ತಕದ ಹೆಸರು (DTC) <small style="color:var(--green);font-weight:700">(ಆಟೋ-ಸೇವ್ ಆಗಿರುತ್ತದೆ)</small></label><input id="g_dtc"></div>
-          <div class="field"><label>DTLMS ಕೋಡ್</label><input id="g_dtlms"></div>
-          <div class="field"><label>ಫೀಡರ್ ಹೆಸರು (Feeder)</label><input id="g_feeder"></div>
+          <div class="field"><label>DTLMS ಕೋಡ್ <small style="color:var(--green);font-weight:700">(ಆಟೋ-ಸೇವ್ ಆಗಿರುತ್ತದೆ)</small></label><input id="g_dtlms"></div>
+          <div class="field"><label>ಫೀಡರ್ ಹೆಸರು (Feeder) <small style="color:var(--green);font-weight:700">(ಆಟೋ-ಸೇವ್ ಆಗಿರುತ್ತದೆ)</small></label><input id="g_feeder"></div>
           <div class="field"><label>Remarks / ಟಿಪ್ಪಣಿ</label><input id="g_remarks" placeholder="ಯಾವುದೇ ಟಿಪ್ಪಣಿ ಇದ್ದರೆ ನಮೂದಿಸಿ"></div>
           <div class="field full">
             <label>GPS (Latitude, Longitude)</label>
@@ -446,7 +447,7 @@
         <h3>ಇತ್ತೀಚಿನ GPS ದಾಖಲೆಗಳು</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>RR No</th><th>ಹೆಸರು</th><th>Mobile</th><th>DLMS</th><th>Pole</th><th>GPS</th><th>Remarks</th><th>ಆಯ್ಕೆ</th></tr></thead>
+            <thead><tr><th>RR No</th><th>ಹೆಸರು</th><th>Mobile</th><th>Meter SL</th><th>DLMS</th><th>Pole</th><th>GPS</th><th>Remarks</th><th>ಆಯ್ಕೆ</th></tr></thead>
             <tbody id="gpsTable"></tbody>
           </table>
         </div>
@@ -805,6 +806,7 @@ function initAuth() {
       }
     });
 
+    applyLastGpsMeta();
     refreshAll();
     if (isCompOnly) {
       showPage('comp');
@@ -1049,6 +1051,7 @@ function pickCustomer(rr, aid, name, mob) {
   $('g_aid').value = aid || c?.aid || '';
   $('g_name').value = name || c?.name || '';
   $('g_mob').value = old?.mob || mob || c?.mob || '';
+  $('g_meter_sl').value = old?.meterSl || '';
   $('g_pole').value = old?.pole || '';
   $('g_dlms_type').value = old?.dlmsType || lastGpsMeta.dlmsType || 'DLMS';
   $('g_dtc').value = old?.dtc || lastGpsMeta.dtc || '';
@@ -1135,6 +1138,7 @@ $('gpsForm').onsubmit = e => {
   gps[rr] = {
     rr, aid: $('g_aid').value.trim(), name: $('g_name').value.trim(),
     mob: $('g_mob').value.trim(),
+    meterSl: $('g_meter_sl').value.trim(),
     pole: $('g_pole').value.trim(),
     dlmsType: $('g_dlms_type').value,
     dtc: $('g_dtc').value.trim(),
@@ -1308,8 +1312,8 @@ function refreshAll() {
 
   $('gpsTable').innerHTML = gpsArr.slice(0, 20).map(g => {
     const rrEsc = esc(g.rr).replace(/'/g, "\\'");
-    return `<tr><td><b>${esc(g.rr)}</b></td><td>${esc(g.name)}</td><td>${esc(g.mob || '-')}</td><td>${esc(g.dlmsType || '-')}</td><td>${esc(g.pole)}</td><td>${esc(g.gps)}</td><td>${esc(g.remarks || '-')}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="editGps('${rrEsc}')">✏️</button> <button class="btn-danger" style="padding:5px 7px;font-size:11px" onclick="deleteGps('${rrEsc}')">🗑</button></td></tr>`;
-  }).join('') || '<tr><td colspan="8" class="muted">ಇನ್ನೂ ಯಾವುದೇ GPS ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
+    return `<tr><td><b>${esc(g.rr)}</b></td><td>${esc(g.name)}</td><td>${esc(g.mob || '-')}</td><td>${esc(g.meterSl || '-')}</td><td>${esc(g.dlmsType || '-')}</td><td>${esc(g.pole)}</td><td>${esc(g.gps)}</td><td>${esc(g.remarks || '-')}</td><td style="white-space:nowrap"><button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="editGps('${rrEsc}')">✏️</button> <button class="btn-danger" style="padding:5px 7px;font-size:11px" onclick="deleteGps('${rrEsc}')">🗑</button></td></tr>`;
+  }).join('') || '<tr><td colspan="9" class="muted">ಇನ್ನೂ ಯಾವುದೇ GPS ದಾಖಲೆಗಳಿಲ್ಲ</td></tr>';
 
   $('paidTable').innerHTML = paid.map((p, i) => ({ p, i })).reverse().slice(0, 20).map(({ p, i }) =>
     `<tr><td>${esc(p.date)}</td><td><b>${esc(p.rr)}</b></td><td>${esc(p.name)}</td><td>₹${p.amt}</td><td>${esc(p.rec)}</td><td style="white-space:nowrap"><button class="btn-wa-sm" onclick="sendPaidWA(${i})" title="WhatsApp">📲</button> <button class="btn-light" style="padding:5px 7px;font-size:11px" onclick="editPaid(${i})">✏️</button> <button class="btn-danger" style="padding:5px 7px;font-size:11px" onclick="deletePaid(${i})">🗑</button></td></tr>`
@@ -1423,8 +1427,8 @@ function downloadFile(name, content, type = 'text/csv') {
   URL.revokeObjectURL(a.href);
 }
 function exportGPS() {
-  const head = 'RR_No,Account_ID,Name,Mobile_No,Pole_No,DLMS_Type,DTC_Name,DTLMS_Code,Feeder,Remarks,GPS,Accuracy_m,Time,Staff';
-  const rows = Object.values(gps).map(t => [t.rr,t.aid,t.name,t.mob,t.pole,t.dlmsType,t.dtc,t.dtlms,t.feeder,t.remarks,t.gps,t.acc,t.time,t.user].map(csvEsc).join(','));
+  const head = 'RR_No,Account_ID,Name,Mobile_No,Meter_SL_No,Pole_No,DLMS_Type,DTC_Name,DTLMS_Code,Feeder,Remarks,GPS,Accuracy_m,Time,Staff';
+  const rows = Object.values(gps).map(t => [t.rr,t.aid,t.name,t.mob,t.meterSl,t.pole,t.dlmsType,t.dtc,t.dtlms,t.feeder,t.remarks,t.gps,t.acc,t.time,t.user].map(csvEsc).join(','));
   downloadFile('D1_GPS_Tagging_' + new Date().toISOString().slice(0,10) + '.csv', [head, ...rows].join('\n'));
 }
 function exportPaid() {
